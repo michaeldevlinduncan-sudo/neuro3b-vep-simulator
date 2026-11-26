@@ -1,0 +1,6 @@
+{
+  "name": "Visual Evoked Potential (VEP) & Signal Averaging Simulator",
+  "description": "Interactive undergraduate neuroscience laboratory simulator for Pattern Reversal and Flash Visual Evoked Potentials (VEP), EEG signal averaging, artifact rejection, optical/clinical parameter coupling, calliper measurements, and MATLAB-ready CSV export.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,3557 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Visual Evoked Potential (VEP) &amp; Signal Averaging Simulator</title>
+  <meta name="description" content="Interactive undergraduate neuroscience laboratory simulator for Pattern Reversal and Flash Visual Evoked Potentials (VEP), EEG signal averaging, artifact rejection, clinical presets, callipers, and MATLAB-ready CSV export." />
+  <meta property="og:title" content="Visual Evoked Potential (VEP) &amp; Signal Averaging Simulator" />
+  <meta property="og:description" content="Interactive undergraduate neuroscience laboratory simulator for Visual Evoked Potentials (VEP) and EEG signal averaging." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <style>
+    :root {
+      --bg-canvas: #F3F6FA;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F8FAFC;
+      --bg-muted: #EEF2F6;
+      --border-hairline: #D8E0EA;
+      --border-strong: #B9C6D6;
+      --ink-primary: #0F172A;
+      --ink-secondary: #334155;
+      --ink-muted: #64748B;
+      --accent-cobalt: #1D4ED8;
+      --accent-cobalt-hover: #1E40AF;
+      --accent-cobalt-soft: #EFF6FF;
+      --signal-m1: #DC2626;
+      --signal-m1-soft: #FEF2F2;
+      --signal-p2: #059669;
+      --signal-p2-soft: #ECFDF5;
+      --signal-truth: #6D28D9;
+      --signal-warn: #B45309;
+      --signal-warn-bg: #FFFBEB;
+      --signal-warn-border: #FCD34D;
+      --radius-md: 8px;
+      --radius-sm: 6px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", "Menlo", "Monaco", "Consolas", "Liberation Mono", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 2px solid var(--accent-cobalt);
+      outline-offset: 2px;
+    }
+
+    /* Top Bar */
+    .topbar {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-hairline);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .topbar-brand {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .topbar-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--ink-primary);
+      white-space: nowrap;
+    }
+
+    .topbar-meta {
+      font-size: 12px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .walkthrough-chevron {
+      transition: transform 0.16s ease;
+    }
+
+    .btn-walkthrough[aria-expanded="true"] {
+      border-color: var(--accent-cobalt);
+      background: var(--accent-cobalt-soft);
+      color: var(--accent-cobalt);
+    }
+
+    .btn-walkthrough[aria-expanded="true"] .walkthrough-chevron {
+      transform: rotate(180deg);
+    }
+
+    .walkthrough-count {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    .btn-walkthrough[aria-expanded="true"] .walkthrough-count {
+      color: var(--accent-cobalt);
+    }
+
+    /* Collapsible Lab Walkthrough Drawer */
+    .walkthrough-drawer {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .walkthrough-drawer[hidden] {
+      display: none;
+    }
+
+    .walkthrough-inner {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 16px 24px 18px;
+    }
+
+    @media (max-width: 1080px) {
+      .walkthrough-inner {
+        padding: 14px 16px 16px;
+      }
+    }
+
+    .walkthrough-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .walkthrough-title-group {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .walkthrough-title {
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .walkthrough-subtitle {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .walkthrough-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .walkthrough-progress {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+      color: var(--ink-secondary);
+      font-weight: 600;
+    }
+
+    .walkthrough-steps {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 1180px) {
+      .walkthrough-steps {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .walkthrough-steps {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .walkthrough-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 11px 12px;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      cursor: pointer;
+      transition: border-color 0.14s ease, background-color 0.14s ease;
+    }
+
+    .walkthrough-step:hover {
+      border-color: var(--border-strong);
+      background: #FFFFFF;
+    }
+
+    .walkthrough-step.completed {
+      background: #F8FAFC;
+      border-color: #CBD5E1;
+    }
+
+    .walkthrough-step input[type="checkbox"] {
+      margin: 2px 0 0;
+      width: 15px;
+      height: 15px;
+      accent-color: var(--accent-cobalt);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .walkthrough-step-body {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .walkthrough-step-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      line-height: 1.3;
+    }
+
+    .walkthrough-step.completed .walkthrough-step-title {
+      text-decoration: line-through;
+      color: var(--ink-muted);
+    }
+
+    .walkthrough-step-desc {
+      font-size: 12px;
+      color: var(--ink-secondary);
+      line-height: 1.42;
+    }
+
+    .walkthrough-step.completed .walkthrough-step-desc {
+      color: var(--ink-muted);
+    }
+
+    /* Main 2-Column Workspace */
+    .workspace {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 18px 24px 32px;
+      display: grid;
+      grid-template-columns: 376px minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 1080px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        padding: 14px 16px 28px;
+      }
+      .topbar {
+        padding: 12px 16px;
+      }
+      .topbar-meta {
+        display: none;
+      }
+    }
+
+    /* Surface Panels */
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+    }
+
+    /* Left Control Column */
+    .control-panel {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .control-section {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .control-section:last-child {
+      border-bottom: none;
+    }
+
+    .section-heading {
+      margin: 0 0 12px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .section-sub {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--ink-muted);
+    }
+
+    /* Segmented Controls */
+    .segmented {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 1fr;
+      gap: 3px;
+      padding: 3px;
+      background: var(--bg-muted);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .segmented button {
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.14s ease, color 0.14s ease;
+    }
+
+    .segmented button:hover {
+      color: var(--ink-primary);
+    }
+
+    .segmented button.active {
+      background: var(--bg-surface);
+      color: var(--accent-cobalt);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+
+    /* Form Controls */
+    .field-group {
+      margin-bottom: 12px;
+    }
+
+    .field-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .field-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .field-value {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .select-input {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .preset-note {
+      margin: 7px 0 0;
+      font-size: 12px;
+      color: var(--ink-muted);
+      line-height: 1.4;
+    }
+
+    /* Range Sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #DDE5EF;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent-cobalt);
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.3);
+      cursor: pointer;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent-cobalt);
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.3);
+      cursor: pointer;
+    }
+
+    input[type="range"]:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .slider-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-top: 3px;
+      font-family: var(--font-mono);
+    }
+
+    .slider-disabled-hint {
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    /* Toggle Rows */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 6px 0;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-row-text {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .toggle-row-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .toggle-row-desc {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    /* Accessible Switch */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 40px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+      position: absolute;
+    }
+
+    .switch-track {
+      position: absolute;
+      inset: 0;
+      background: #CBD5E1;
+      border-radius: 999px;
+      transition: background-color 0.16s ease;
+      cursor: pointer;
+    }
+
+    .switch-track::after {
+      content: "";
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      left: 3px;
+      top: 3px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.25);
+      transition: transform 0.16s ease;
+    }
+
+    .switch input:checked + .switch-track {
+      background: var(--accent-cobalt);
+    }
+
+    .switch input:checked + .switch-track.safe-track {
+      background: var(--signal-p2);
+    }
+
+    .switch input:checked + .switch-track::after {
+      transform: translateX(18px);
+    }
+
+    .switch input:focus-visible + .switch-track {
+      outline: 2px solid var(--accent-cobalt);
+      outline-offset: 2px;
+    }
+
+    /* Stimulus Monitor Box */
+    .stimulus-stage {
+      margin-top: 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+    }
+
+    .stimulus-stage-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .safety-state-safe {
+      color: var(--signal-p2);
+      font-weight: 700;
+    }
+
+    .safety-state-live {
+      color: var(--signal-warn);
+      font-weight: 700;
+    }
+
+    .schematic-svg {
+      width: 100%;
+      height: 104px;
+      display: block;
+      background: #FFFFFF;
+      border: 1px solid var(--border-hairline);
+      border-radius: 4px;
+    }
+
+    .live-stim-canvas {
+      width: 100%;
+      height: 104px;
+      display: block;
+      background: #111827;
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+    }
+
+    .progress-wrap {
+      margin-top: 8px;
+    }
+
+    .progress-label-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent-cobalt);
+      transition: width 0.08s linear;
+    }
+
+    /* Acquisition Buttons */
+    .btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-full {
+      grid-column: 1 / -1;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+      min-height: 38px;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--bg-subtle);
+      border-color: #94A3B8;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent-cobalt);
+      border-color: var(--accent-cobalt);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-cobalt-hover);
+      border-color: var(--accent-cobalt-hover);
+    }
+
+    .btn-danger-outline {
+      color: var(--signal-m1);
+      border-color: #FECACA;
+      background: #FFFFFF;
+    }
+
+    .btn-danger-outline:hover:not(:disabled) {
+      background: var(--signal-m1-soft);
+      border-color: #FCA5A5;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 12px;
+      min-height: 32px;
+    }
+
+    .param-drift-notice {
+      margin-top: 10px;
+      padding: 8px 10px;
+      background: var(--signal-warn-bg);
+      border: 1px solid var(--signal-warn-border);
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      color: var(--signal-warn);
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .param-drift-notice.visible {
+      display: flex;
+    }
+
+    /* Right Workspace Column */
+    .stage-column {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    /* Live Telemetry Strip */
+    .metrics-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    @media (max-width: 720px) {
+      .metrics-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .metric-cell {
+      padding: 12px 16px;
+      border-right: 1px solid var(--border-hairline);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .metric-cell:nth-child(4n) {
+      border-right: none;
+    }
+
+    @media (min-width: 721px) {
+      .metric-cell {
+        border-bottom: none;
+      }
+    }
+
+    .metric-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-bottom: 3px;
+    }
+
+    .metric-value {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      line-height: 1.2;
+    }
+
+    .metric-sub {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Oscilloscope Plot Cards */
+    .plot-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .plot-header {
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border-hairline);
+      background: var(--bg-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .plot-title-group {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .plot-title {
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .plot-spec {
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-family: var(--font-mono);
+    }
+
+    .plot-status {
+      font-size: 12px;
+      font-family: var(--font-mono);
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .plot-status.accepted {
+      color: var(--signal-p2);
+    }
+
+    .plot-status.rejected {
+      color: var(--signal-m1);
+    }
+
+    .canvas-container {
+      position: relative;
+      width: 100%;
+      background: #FFFFFF;
+    }
+
+    .canvas-raw {
+      height: 185px;
+      width: 100%;
+      display: block;
+    }
+
+    .canvas-avg {
+      height: 360px;
+      width: 100%;
+      display: block;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    /* Trial History Sparkline Strip */
+    .history-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      padding: 12px 16px;
+      background: #FFFFFF;
+    }
+
+    @media (max-width: 860px) {
+      .history-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 540px) {
+      .history-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .history-slot {
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      overflow: hidden;
+      padding: 0;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.14s ease, background-color 0.14s ease;
+    }
+
+    .history-slot:hover:not(:disabled) {
+      border-color: var(--accent-cobalt);
+      background: var(--accent-cobalt-soft);
+    }
+
+    .history-slot.active-inspect {
+      border-color: var(--accent-cobalt);
+      box-shadow: inset 0 0 0 1px var(--accent-cobalt);
+      background: var(--accent-cobalt-soft);
+    }
+
+    .history-slot.empty {
+      border-style: dashed;
+      background: #FAFBFC;
+      cursor: default;
+    }
+
+    .history-slot-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      padding: 5px 8px;
+      border-bottom: 1px solid var(--border-hairline);
+      font-size: 11px;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    .history-slot-num {
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .history-slot.empty .history-slot-num {
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .history-slot-peak {
+      color: var(--ink-muted);
+      font-size: 10.5px;
+    }
+
+    .history-spark-canvas {
+      width: 100%;
+      height: 62px;
+      display: block;
+      background: #FFFFFF;
+    }
+
+    /* Calliper Readout Bar */
+    .calliper-bar {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border-hairline);
+      background: var(--bg-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .calliper-readouts {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .calliper-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .calliper-name {
+      font-size: 11.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .calliper-name.m1 { color: var(--signal-m1); }
+    .calliper-name.p2 { color: var(--signal-p2); }
+    .calliper-name.delta { color: var(--ink-secondary); }
+
+    .calliper-val {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .calliper-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Results Table & Export Panel */
+    .table-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .table-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .table-title {
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .export-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table.results-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      text-align: left;
+    }
+
+    table.results-table th {
+      background: var(--bg-subtle);
+      color: var(--ink-secondary);
+      font-weight: 600;
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border-hairline);
+      white-space: nowrap;
+    }
+
+    table.results-table td {
+      padding: 8px 12px;
+      border-bottom: 1px solid #EEF2F6;
+      color: var(--ink-primary);
+      white-space: nowrap;
+    }
+
+    table.results-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    table.results-table tbody tr:hover {
+      background: #F8FAFC;
+    }
+
+    .empty-table-row td {
+      text-align: center;
+      color: var(--ink-muted);
+      padding: 20px 12px;
+      white-space: normal;
+    }
+
+    .row-del-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+
+    .row-del-btn:hover {
+      color: var(--signal-m1);
+      background: var(--signal-m1-soft);
+    }
+
+    /* Photosensitivity Warning Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.56);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 10px;
+      max-width: 490px;
+      width: 100%;
+      padding: 22px 24px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
+    }
+
+    .modal-warning-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--signal-warn);
+      margin-bottom: 10px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .modal-body {
+      margin: 0 0 18px;
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+      line-height: 1.55;
+    }
+
+    .modal-body strong {
+      color: var(--ink-primary);
+    }
+
+    .modal-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .legend-inline {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+      flex-wrap: wrap;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .legend-swatch {
+      width: 14px;
+      height: 2.5px;
+      display: inline-block;
+    }
+
+    .legend-swatch.dashed {
+      border-top: 2px dashed var(--signal-truth);
+      height: 0;
+    }
+
+    .legend-swatch.sem {
+      height: 10px;
+      background: rgba(29, 78, 216, 0.18);
+      border: 1px solid rgba(29, 78, 216, 0.4);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-brand">
+      <h1 class="topbar-title">Visual Evoked Potential (VEP) &amp; Signal Averaging Simulator</h1>
+      <span class="topbar-meta">Oz–Fz Electrophysiology · 1000 Hz · −50 to +300 ms</span>
+    </div>
+    <div class="topbar-actions">
+      <button type="button" id="btnWalkthroughToggle" class="btn btn-sm btn-walkthrough" aria-expanded="false" aria-controls="labWalkthroughDrawer">
+        <span>Lab Walkthrough</span>
+        <span id="walkthroughBtnCount" class="walkthrough-count">0/5</span>
+        <svg class="walkthrough-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+      </button>
+      <button type="button" id="btnExportRawTop" class="btn btn-sm" disabled title="Export accepted raw trials matrix for MATLAB">
+        Export Raw Trials (.csv)
+      </button>
+      <button type="button" id="btnExportAvgTop" class="btn btn-sm" disabled title="Export grand average VEP and SEM for MATLAB">
+        Export Grand Average (.csv)
+      </button>
+    </div>
+  </header>
+
+  <section id="labWalkthroughDrawer" class="walkthrough-drawer" aria-label="Laboratory Walkthrough Checklist" hidden>
+    <div class="walkthrough-inner">
+      <div class="walkthrough-head">
+        <div class="walkthrough-title-group">
+          <h2 class="walkthrough-title">Lab Walkthrough Checklist</h2>
+          <span class="walkthrough-subtitle">Use these steps to explore the controls and collect measurements for your lab report.</span>
+        </div>
+        <div class="walkthrough-controls">
+          <span id="walkthroughProgressText" class="walkthrough-progress">0 of 5 completed</span>
+          <button type="button" id="btnWalkthroughReset" class="btn btn-sm">Reset Checklist</button>
+          <button type="button" id="btnWalkthroughClose" class="btn btn-sm">Collapse</button>
+        </div>
+      </div>
+
+      <ol class="walkthrough-steps">
+        <li>
+          <label class="walkthrough-step" for="stepCheck1">
+            <input type="checkbox" id="stepCheck1" data-step="1" />
+            <span class="walkthrough-step-body">
+              <span class="walkthrough-step-title">1. Waveform ID</span>
+              <span class="walkthrough-step-desc">Click <strong>+1 Trial</strong> several times and inspect the Raw EEG plot and Trial History sparks. Note peak voltages against the ±50 µV threshold, then test toggling <strong>Artifact Rejection</strong> off and on.</span>
+            </span>
+          </label>
+        </li>
+        <li>
+          <label class="walkthrough-step" for="stepCheck2">
+            <input type="checkbox" id="stepCheck2" data-step="2" />
+            <span class="walkthrough-step-body">
+              <span class="walkthrough-step-title">2. Flash Averaging &amp; Peaks I–VI</span>
+              <span class="walkthrough-step-desc">Switch Stimulus Mode to <strong>Flash VEP</strong> and click <strong>Run 100 Trials (Animated)</strong>. Watch 1/√N noise reduction and SNR update, then drag <strong>M1</strong>/<strong>P2</strong> across Peaks I–VI and log key readings.</span>
+            </span>
+          </label>
+        </li>
+        <li>
+          <label class="walkthrough-step" for="stepCheck3">
+            <input type="checkbox" id="stepCheck3" data-step="3" />
+            <span class="walkthrough-step-body">
+              <span class="walkthrough-step-title">3. Pattern Reversal N75–P100–N135</span>
+              <span class="walkthrough-step-desc">Select <strong>Pattern Reversal</strong> with default Healthy Control settings and acquire 100 trials. Position <strong>M1</strong> on N75 and <strong>P2</strong> on P100, log your measurement, and inspect <strong>N135/N145</strong> and display polarity.</span>
+            </span>
+          </label>
+        </li>
+        <li>
+          <label class="walkthrough-step" for="stepCheck4">
+            <input type="checkbox" id="stepCheck4" data-step="4" />
+            <span class="walkthrough-step-body">
+              <span class="walkthrough-step-title">4. Testing Human Error via Sliders</span>
+              <span class="walkthrough-step-desc">Click <strong>Reset</strong> between runs and vary <strong>Refractive Defocus</strong>, <strong>Michelson Contrast</strong>, <strong>Luminance</strong>, and <strong>Check Width</strong> one at a time. Log each result and compare defocus in Pattern vs. Flash mode.</span>
+            </span>
+          </label>
+        </li>
+        <li>
+          <label class="walkthrough-step" for="stepCheck5">
+            <input type="checkbox" id="stepCheck5" data-step="5" />
+            <span class="walkthrough-step-body">
+              <span class="walkthrough-step-title">5. Clinical MS Left-vs-Right Eye Check</span>
+              <span class="walkthrough-step-desc">Choose <strong>Unilateral Optic Neuritis / MS (Left Eye)</strong>, acquire 100 Pattern Reversal trials for <strong>OD</strong> and log M1/P2, then switch to <strong>OS</strong> and repeat. Compare against <strong>Compressive Lesion</strong>.</span>
+            </span>
+          </label>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <main class="workspace">
+    <!-- Left Column: Controls -->
+    <aside class="panel control-panel" aria-label="Experimental Controls">
+      <!-- 1. Photosensitivity Safety & Stimulus Monitor -->
+      <section class="control-section">
+        <h2 class="section-heading">
+          <span>Stimulus Monitor &amp; Safety</span>
+          <span id="safetyStateLabel" class="safety-state-safe">Safe Mode ON</span>
+        </h2>
+
+        <label class="toggle-row" for="toggleSafeMode">
+          <span class="toggle-row-text">
+            <span class="toggle-row-title">Photosensitivity-Safe Mode</span>
+            <span class="toggle-row-desc">Static schematic &amp; progress bar (no flashing)</span>
+          </span>
+          <span class="switch">
+            <input type="checkbox" id="toggleSafeMode" checked />
+            <span class="switch-track safe-track"></span>
+          </span>
+        </label>
+
+        <div class="stimulus-stage">
+          <div class="stimulus-stage-head">
+            <span id="stimulusMonitorTitle">Static Schematic (Pattern Reversal)</span>
+            <span id="stimulusEyeTag" class="mono">Eye: OS</span>
+          </div>
+
+          <!-- Static Safe Mode Diagram (SVG) -->
+          <svg id="staticSchematic" class="schematic-svg" viewBox="0 0 320 104" role="img" aria-label="Static VEP stimulus and visual pathway schematic">
+            <!-- Stimulus box -->
+            <g id="schematicPatternGroup">
+              <rect x="10" y="16" width="72" height="72" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.2" rx="2" />
+              <g id="schematicChecks"></g>
+              <circle cx="46" cy="52" r="2.6" fill="#DC2626" />
+              <text x="46" y="99" text-anchor="middle" font-size="9.5" fill="#475569" font-family="sans-serif">Checkerboard</text>
+            </g>
+            <g id="schematicFlashGroup" style="display:none;">
+              <rect x="10" y="16" width="72" height="72" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.2" rx="2" />
+              <circle cx="46" cy="52" r="22" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5" />
+              <circle cx="46" cy="52" r="11" fill="#FDE68A" />
+              <line x1="46" y1="22" x2="46" y2="27" stroke="#D97706" stroke-width="1.5" />
+              <line x1="46" y1="77" x2="46" y2="82" stroke="#D97706" stroke-width="1.5" />
+              <line x1="16" y1="52" x2="21" y2="52" stroke="#D97706" stroke-width="1.5" />
+              <line x1="71" y1="52" x2="76" y2="52" stroke="#D97706" stroke-width="1.5" />
+              <text x="46" y="99" text-anchor="middle" font-size="9.5" fill="#475569" font-family="sans-serif">Ganzfeld Flash</text>
+            </g>
+
+            <!-- Light rays -->
+            <line x1="88" y1="38" x2="128" y2="38" stroke="#64748B" stroke-width="1.2" stroke-dasharray="3,2" />
+            <line x1="88" y1="52" x2="128" y2="52" stroke="#1D4ED8" stroke-width="1.5" />
+            <line x1="88" y1="66" x2="128" y2="66" stroke="#64748B" stroke-width="1.2" stroke-dasharray="3,2" />
+            <polygon points="128,52 122,49 122,55" fill="#1D4ED8" />
+
+            <!-- Eyes (OS / OD) -->
+            <g id="schematicEyes">
+              <circle id="eyeCircleOS" cx="148" cy="34" r="12" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.8" />
+              <circle cx="143" cy="34" r="4" fill="#1E293B" />
+              <text x="148" y="17" text-anchor="middle" font-size="9" font-weight="700" fill="#1D4ED8" font-family="sans-serif">OS</text>
+
+              <circle id="eyeCircleOD" cx="148" cy="70" r="12" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.2" />
+              <circle cx="143" cy="70" r="4" fill="#94A3B8" />
+              <text x="148" y="93" text-anchor="middle" font-size="9" font-weight="600" fill="#64748B" font-family="sans-serif">OD</text>
+            </g>
+
+            <!-- Optic Nerve -> Chiasm -> V1 -->
+            <path d="M160,34 C180,34 185,52 204,52 C222,52 232,36 254,38" fill="none" stroke="#1D4ED8" stroke-width="1.6" id="pathwayOS" />
+            <path d="M160,70 C180,70 185,52 204,52 C222,52 232,68 254,66" fill="none" stroke="#94A3B8" stroke-width="1.3" id="pathwayOD" />
+            <circle cx="204" cy="52" r="3" fill="#475569" />
+            <text x="204" y="80" text-anchor="middle" font-size="8.5" fill="#64748B" font-family="sans-serif">Chiasm</text>
+
+            <!-- Occipital Cortex V1 & Oz Electrode -->
+            <path d="M254,24 C282,22 296,36 296,52 C296,68 282,82 254,80 C248,66 248,38 254,24 Z" fill="#F8FAFC" stroke="#475569" stroke-width="1.4" />
+            <circle cx="296" cy="52" r="4.5" fill="#1D4ED8" />
+            <text x="272" y="55" text-anchor="middle" font-size="10" font-weight="700" fill="#334155" font-family="sans-serif">V1</text>
+            <text x="307" y="55" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1D4ED8" font-family="monospace">Oz</text>
+          </svg>
+
+          <!-- Live Visual Stimulus Preview Canvas (Hidden while Safe Mode is ON) -->
+          <canvas id="liveStimCanvas" class="live-stim-canvas" style="display:none;" aria-label="Live visual stimulus preview"></canvas>
+
+          <div class="progress-wrap">
+            <div class="progress-label-row">
+              <span id="acqProgressText">Idle — ready to acquire trials</span>
+              <span id="acqProgressPct" class="mono">0%</span>
+            </div>
+            <div class="progress-track">
+              <div id="acqProgressFill" class="progress-fill"></div>
+            </div>
+          </div>
+
+          <div id="liveSafeReturnRow" style="display:none; margin-top:8px;">
+            <button type="button" id="btnReturnSafeMode" class="btn btn-sm" style="width:100%;">
+              Return to Photosensitivity-Safe Mode
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Stimulus Mode, Clinical Preset & Eye Tested -->
+      <section class="control-section">
+        <h2 class="section-heading">Protocol &amp; Clinical Case</h2>
+
+        <div class="field-group">
+          <div class="field-label"><span>Stimulus Mode</span></div>
+          <div class="segmented" role="group" aria-label="Stimulus Mode">
+            <button type="button" id="modePattern" class="active" data-mode="pattern">Pattern Reversal</button>
+            <button type="button" id="modeFlash" data-mode="flash">Flash VEP</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="selectPreset"><span>Clinical Case Preset</span></label>
+          <select id="selectPreset" class="select-input">
+            <option value="healthy">Healthy Control (Normal OS &amp; OD)</option>
+            <option value="optic_neuritis">Unilateral Optic Neuritis / MS (Left Eye)</option>
+            <option value="compressive">Compressive Lesion (Left Eye)</option>
+          </select>
+          <p id="presetDescription" class="preset-note">Symmetric conduction velocity and amplitude across both eyes (baseline P100 ≈ 100 ms, +10 µV).</p>
+        </div>
+
+        <div class="field-group">
+          <div class="field-label"><span>Eye Tested</span></div>
+          <div class="segmented" role="group" aria-label="Eye Tested">
+            <button type="button" id="eyeOS" class="active" data-eye="OS">Left Eye (OS)</button>
+            <button type="button" id="eyeOD" data-eye="OD">Right Eye (OD)</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Experimental Sliders -->
+      <section class="control-section">
+        <h2 class="section-heading">
+          <span>Experimental Parameters</span>
+          <button type="button" id="btnResetParams" class="btn btn-sm" style="padding:3px 8px; min-height:24px; font-size:11px;">Defaults</button>
+        </h2>
+
+        <div class="field-group">
+          <div class="field-label">
+            <label for="sliderCheckWidth">Check Width</label>
+            <span id="valCheckWidth" class="field-value">1.00°</span>
+          </div>
+          <input type="range" id="sliderCheckWidth" min="0.25" max="1.00" step="0.05" value="1.00" />
+          <div class="slider-ticks"><span>0.25° (foveal)</span><span>0.60°</span><span>1.00° (std)</span></div>
+          <div id="checkWidthHint" class="slider-disabled-hint" style="display:none;">Applies to Pattern Reversal VEP only.</div>
+        </div>
+
+        <div class="field-group">
+          <div class="field-label">
+            <label for="sliderContrast">Michelson Contrast</label>
+            <span id="valContrast" class="field-value">85%</span>
+          </div>
+          <input type="range" id="sliderContrast" min="10" max="100" step="1" value="85" />
+          <div class="slider-ticks"><span>10%</span><span>50%</span><span>100%</span></div>
+        </div>
+
+        <div class="field-group">
+          <div class="field-label">
+            <label for="sliderLuminance">Mean Luminance</label>
+            <span id="valLuminance" class="field-value">50 cd/m²</span>
+          </div>
+          <input type="range" id="sliderLuminance" min="10" max="100" step="1" value="50" />
+          <div class="slider-ticks"><span>10 cd/m²</span><span>50 cd/m²</span><span>100 cd/m²</span></div>
+        </div>
+
+        <div class="field-group">
+          <div class="field-label">
+            <label for="sliderDefocus">Refractive Defocus / Poor Fixation</label>
+            <span id="valDefocus" class="field-value">0.00 D</span>
+          </div>
+          <input type="range" id="sliderDefocus" min="0" max="4" step="0.25" value="0" />
+          <div class="slider-ticks"><span>0.0 D</span><span>2.0 D</span><span>4.0 D</span></div>
+        </div>
+
+        <div id="paramDriftNotice" class="param-drift-notice" role="status">
+          <span>Parameters changed since averaging began.</span>
+          <button type="button" id="btnDriftReset" class="btn btn-sm">Reset Avg</button>
+        </div>
+      </section>
+
+      <!-- 4. Display & Signal Processing Options -->
+      <section class="control-section">
+        <h2 class="section-heading">Display &amp; Filtering</h2>
+
+        <div class="field-group">
+          <div class="field-label"><span>Display Polarity</span></div>
+          <div class="segmented" role="group" aria-label="Display Polarity">
+            <button type="button" id="polPosUp" class="active" data-pol="pos-up">Positive-Up (+↑)</button>
+            <button type="button" id="polNegUp" data-pol="neg-up">Negative-Up (−↑)</button>
+          </div>
+        </div>
+
+        <label class="toggle-row" for="toggleArtifactRej">
+          <span class="toggle-row-text">
+            <span class="toggle-row-title">Artifact Rejection (±50 µV)</span>
+            <span class="toggle-row-desc">Automatically discard blink/movement trials</span>
+          </span>
+          <span class="switch">
+            <input type="checkbox" id="toggleArtifactRej" checked />
+            <span class="switch-track"></span>
+          </span>
+        </label>
+
+        <label class="toggle-row" for="toggleSEM">
+          <span class="toggle-row-text">
+            <span class="toggle-row-title">Standard Error Shading (±1 SEM)</span>
+            <span class="toggle-row-desc">Plot confidence ribbon around Grand Average</span>
+          </span>
+          <span class="switch">
+            <input type="checkbox" id="toggleSEM" checked />
+            <span class="switch-track"></span>
+          </span>
+        </label>
+
+        <label class="toggle-row" for="toggleGroundTruth">
+          <span class="toggle-row-text">
+            <span class="toggle-row-title">Show Ground Truth VEP</span>
+            <span class="toggle-row-desc">Instructor verification overlay (noise-free)</span>
+          </span>
+          <span class="switch">
+            <input type="checkbox" id="toggleGroundTruth" />
+            <span class="switch-track"></span>
+          </span>
+        </label>
+      </section>
+
+      <!-- 5. Acquisition & Averaging Controls -->
+      <section class="control-section">
+        <h2 class="section-heading">Trial Acquisition</h2>
+        <div class="btn-grid">
+          <button type="button" id="btnPlus1" class="btn">+1 Trial</button>
+          <button type="button" id="btnPlus10" class="btn">+10 Trials</button>
+          <button type="button" id="btnRun100" class="btn btn-primary btn-full">Run 100 Trials (Animated)</button>
+          <button type="button" id="btnInstant100" class="btn">Instant 100 Trials</button>
+          <button type="button" id="btnReset" class="btn btn-danger-outline">Reset</button>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Right Column: Oscilloscope Plots, Callipers & Table -->
+    <section class="stage-column" aria-label="Oscilloscope Plots and Analysis">
+      <!-- Live Acquisition Metrics Strip -->
+      <div class="metrics-strip" aria-label="Live Acquisition Readouts">
+        <div class="metric-cell">
+          <div class="metric-label">Trials Accepted (N)</div>
+          <div id="metricAccepted" class="metric-value">0</div>
+          <div id="metricTotalPresented" class="metric-sub">0 presented</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-label">Trials Rejected</div>
+          <div id="metricRejected" class="metric-value">0</div>
+          <div id="metricRejectPct" class="metric-sub">0.0% rejected</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-label">Noise Reduction (1/√N)</div>
+          <div id="metricNoiseRed" class="metric-value">—</div>
+          <div id="metricNoiseSub" class="metric-sub">Theoretical residual</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-label">Estimated SNR</div>
+          <div id="metricSNR" class="metric-value">—</div>
+          <div id="metricSNRSub" class="metric-sub">Post-stim vs. baseline</div>
+        </div>
+      </div>
+
+      <!-- Top Plot: Latest Single Trial (Raw EEG) -->
+      <article class="plot-card">
+        <div class="plot-header">
+          <div class="plot-title-group">
+            <h2 class="plot-title">Latest Single Trial (Raw EEG)</h2>
+            <span class="plot-spec">−50 to +300 ms · ±60 µV · 1000 Hz</span>
+          </div>
+          <div id="rawTrialStatus" class="plot-status">Awaiting trial</div>
+        </div>
+        <div class="canvas-container">
+          <canvas id="rawCanvas" class="canvas-raw" aria-label="Latest Single Trial Raw EEG Plot"></canvas>
+        </div>
+      </article>
+
+      <!-- Trial History Panel: Last 5 Accepted Trials -->
+      <article class="plot-card" aria-label="Trial History">
+        <div class="plot-header">
+          <div class="plot-title-group">
+            <h2 class="plot-title">Trial History</h2>
+            <span class="plot-spec">Last 5 accepted trials · −50 to +300 ms · ±60 µV</span>
+          </div>
+          <div id="trialHistoryStatus" class="plot-status">No accepted trials yet</div>
+        </div>
+        <div id="trialHistoryGrid" class="history-grid">
+          <button type="button" class="history-slot empty" data-slot="0" disabled>
+            <div class="history-slot-head">
+              <span class="history-slot-num">Slot 1</span>
+              <span class="history-slot-peak">—</span>
+            </div>
+            <canvas class="history-spark-canvas" aria-label="Trial history sparkline 1"></canvas>
+          </button>
+          <button type="button" class="history-slot empty" data-slot="1" disabled>
+            <div class="history-slot-head">
+              <span class="history-slot-num">Slot 2</span>
+              <span class="history-slot-peak">—</span>
+            </div>
+            <canvas class="history-spark-canvas" aria-label="Trial history sparkline 2"></canvas>
+          </button>
+          <button type="button" class="history-slot empty" data-slot="2" disabled>
+            <div class="history-slot-head">
+              <span class="history-slot-num">Slot 3</span>
+              <span class="history-slot-peak">—</span>
+            </div>
+            <canvas class="history-spark-canvas" aria-label="Trial history sparkline 3"></canvas>
+          </button>
+          <button type="button" class="history-slot empty" data-slot="3" disabled>
+            <div class="history-slot-head">
+              <span class="history-slot-num">Slot 4</span>
+              <span class="history-slot-peak">—</span>
+            </div>
+            <canvas class="history-spark-canvas" aria-label="Trial history sparkline 4"></canvas>
+          </button>
+          <button type="button" class="history-slot empty" data-slot="4" disabled>
+            <div class="history-slot-head">
+              <span class="history-slot-num">Slot 5</span>
+              <span class="history-slot-peak">—</span>
+            </div>
+            <canvas class="history-spark-canvas" aria-label="Trial history sparkline 5"></canvas>
+          </button>
+        </div>
+      </article>
+
+      <!-- Bottom Plot: Running Grand Average VEP -->
+      <article class="plot-card">
+        <div class="plot-header">
+          <div class="plot-title-group">
+            <h2 class="plot-title">Running Grand Average VEP</h2>
+            <span class="plot-spec">−50 to +300 ms · ±20 µV · Drag M1 / P2 cursors</span>
+          </div>
+          <div class="legend-inline">
+            <span class="legend-item"><span class="legend-swatch" style="background:#1D4ED8;"></span>Grand Avg</span>
+            <span class="legend-item" id="legendSEM"><span class="legend-swatch sem"></span>±1 SEM</span>
+            <span class="legend-item" id="legendTruth" style="display:none;"><span class="legend-swatch dashed"></span>Ground Truth</span>
+            <span id="avgHoverReadout" class="mono" style="color:var(--ink-muted); min-width:136px; text-align:right;">Cursor: —</span>
+          </div>
+        </div>
+        <div class="canvas-container">
+          <canvas id="avgCanvas" class="canvas-avg" aria-label="Running Grand Average VEP Plot with Draggable Callipers"></canvas>
+        </div>
+
+        <!-- Calliper Live Readout & Log Action -->
+        <div class="calliper-bar">
+          <div class="calliper-readouts">
+            <div class="calliper-item">
+              <span class="calliper-name m1">Marker (M1)</span>
+              <span id="readoutM1" class="calliper-val">75 ms · — µV</span>
+            </div>
+            <div class="calliper-item">
+              <span class="calliper-name p2">Point (P2)</span>
+              <span id="readoutP2" class="calliper-val">100 ms · — µV</span>
+            </div>
+            <div class="calliper-item">
+              <span class="calliper-name delta">Δ Latency (P2 − M1)</span>
+              <span id="readoutDeltaLat" class="calliper-val">+25 ms</span>
+            </div>
+            <div class="calliper-item">
+              <span class="calliper-name delta">Peak-to-Peak (V_P2 − V_M1)</span>
+              <span id="readoutPeakToPeak" class="calliper-val">— µV</span>
+            </div>
+          </div>
+
+          <div class="calliper-actions">
+            <button type="button" id="btnLogMeasurement" class="btn btn-primary btn-sm" disabled>
+              Log Measurement to Table
+            </button>
+          </div>
+        </div>
+      </article>
+
+      <!-- Student Measurement Table & MATLAB CSV Export -->
+      <article class="table-panel">
+        <div class="table-header">
+          <div>
+            <h2 class="table-title">Student Measurement Log &amp; Data Export</h2>
+          </div>
+          <div class="export-group">
+            <button type="button" id="btnExportRaw" class="btn btn-sm" disabled>Export Raw Trials (.csv)</button>
+            <button type="button" id="btnExportAvg" class="btn btn-sm" disabled>Export Grand Average (.csv)</button>
+            <button type="button" id="btnClearLog" class="btn btn-sm btn-danger-outline" disabled>Clear Table</button>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="results-table" aria-label="Logged VEP Measurements">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Condition &amp; Parameters</th>
+                <th>Stimulus</th>
+                <th>Eye</th>
+                <th class="mono">N</th>
+                <th class="mono">M1 (ms / µV)</th>
+                <th class="mono">P2 (ms / µV)</th>
+                <th class="mono">Δ Latency (ms)</th>
+                <th class="mono">Peak-to-Peak (µV)</th>
+                <th aria-label="Remove"></th>
+              </tr>
+            </thead>
+            <tbody id="measurementTableBody">
+              <tr class="empty-table-row">
+                <td colspan="10">No measurements logged yet. Acquire trials, position the M1 and P2 callipers on the Grand Average VEP, and click "Log Measurement to Table".</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <!-- Photosensitive Epilepsy Confirmation Modal -->
+  <div id="photoModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="photoModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-warning-head">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+          <line x1="12" y1="9" x2="12" y2="13"></line>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+        <h2 id="photoModalTitle" class="modal-title">Photosensitive Epilepsy Warning</h2>
+      </div>
+      <p class="modal-body">
+        Disabling <strong>Photosensitivity-Safe Mode</strong> activates an animated high-contrast reversing checkerboard or flashing visual stimulus preview.
+        Rhythmic visual patterns and flashing lights can trigger seizures or severe visual discomfort in individuals with <strong>photosensitive epilepsy</strong> or migraine sensitivity, even without a prior history.
+      </p>
+      <p class="modal-body" style="margin-bottom: 20px;">
+        All signal generation, averaging, and measurement features work identically in Safe Mode without visual flashing. Are you sure you want to enable the live visual stimulus preview?
+      </p>
+      <div class="modal-actions">
+        <button type="button" id="btnModalCancel" class="btn btn-primary">Keep Safe Mode ON</button>
+        <button type="button" id="btnModalConfirm" class="btn btn-danger-outline">I Understand — Enable Live Preview</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. CONSTANTS & SIMULATION CONFIGURATION
+      // =========================================================================
+      const SAMPLE_RATE = 1000; // Hz (1 ms per sample)
+      const T_START = -50;      // ms
+      const T_END = 300;        // ms
+      const N_SAMPLES = T_END - T_START + 1; // 351 samples
+      const ARTIFACT_THRESHOLD_UV = 50.0;
+      const ARTIFACT_PROB = 0.08; // ~8% of trials contain large blink/movement artifact
+
+      // Baseline Gaussian Components
+      const PATTERN_COMPONENTS = [
+        { name: 'N75',  t0: 75,  amp: -3.0, sigma: 8  },
+        { name: 'P100', t0: 100, amp: 10.0, sigma: 11 },
+        { name: 'N140', t0: 140, amp: -4.5, sigma: 15 }
+      ];
+
+      const FLASH_COMPONENTS = [
+        { name: 'N1', t0: 45,  amp: -2.0, sigma: 6  },
+        { name: 'P1', t0: 65,  amp: 3.0,  sigma: 8  },
+        { name: 'N2', t0: 90,  amp: -6.0, sigma: 10 },
+        { name: 'P2', t0: 120, amp: 9.0,  sigma: 13 },
+        { name: 'N3', t0: 155, amp: -4.0, sigma: 15 },
+        { name: 'P3', t0: 200, amp: 3.0,  sigma: 18 }
+      ];
+
+      const PRESET_INFO = {
+        healthy: {
+          label: 'Healthy Control',
+          desc: 'Symmetric conduction velocity and amplitude across both eyes (baseline P100 ≈ 100 ms, +10 µV).'
+        },
+        optic_neuritis: {
+          label: 'Optic Neuritis / MS (OS)',
+          desc: 'OD normal; Left Eye (OS) exhibits demyelinating conduction delay (+38 ms, P100 ≈ 138 ms) with preserved amplitude (~85%).'
+        },
+        compressive: {
+          label: 'Compressive Lesion (OS)',
+          desc: 'OD normal; Left Eye (OS) exhibits severe axonal amplitude loss (~40% of normal) with only mild latency delay (+12 ms).'
+        }
+      };
+
+      // =========================================================================
+      // 2. APPLICATION STATE
+      // =========================================================================
+      const state = {
+        // Controls
+        safeMode: true,
+        stimulusMode: 'pattern', // 'pattern' | 'flash'
+        preset: 'healthy',       // 'healthy' | 'optic_neuritis' | 'compressive'
+        eye: 'OS',               // 'OS' | 'OD'
+        checkWidth: 1.00,        // 0.25 to 1.00 deg
+        contrast: 85,            // 10 to 100 %
+        luminance: 50,           // 10 to 100 cd/m^2
+        defocus: 0.00,           // 0.0 to 4.0 Dioptres
+        polarity: 'pos-up',      // 'pos-up' | 'neg-up'
+        artifactRejection: true,
+        showSEM: true,
+        showGroundTruth: false,
+
+        // Acquisition buffers
+        acceptedTrials: [],      // Array<Float64Array> (each length 351)
+        sumWave: new Float64Array(N_SAMPLES),
+        sumSqWave: new Float64Array(N_SAMPLES),
+        meanWave: new Float64Array(N_SAMPLES),
+        semWave: new Float64Array(N_SAMPLES),
+        latestTrial: null,       // Float64Array | null
+        latestTrialRejected: false,
+        latestTrialPeakAbs: 0,
+        inspectedTrialIndex: null, // 0-based index into acceptedTrials when inspecting from Trial History
+        rejectedCount: 0,
+        presentedCount: 0,
+        paramsModifiedSinceStart: false,
+
+        // Animated acquisition loop
+        animRunning: false,
+        animTarget: 0,
+        animCompleted: 0,
+        animTimerId: null,
+
+        // Live stimulus preview visual state (only used when safeMode === false)
+        checkerPhase: 0,
+        flashIntensity: 0,
+        lastVisualFlipTime: 0,
+
+        // Interactive callipers on Grand Average canvas (in ms, integer -50..300)
+        m1Ms: 75,
+        p2Ms: 100,
+        draggingCursor: null,    // 'm1' | 'p2' | null
+        hoverMs: null,
+
+        // Logged student measurements
+        measurementLog: [],
+        nextLogId: 1
+      };
+
+      // =========================================================================
+      // 3. DOM REFERENCES
+      // =========================================================================
+      const dom = {
+        btnWalkthroughToggle: document.getElementById('btnWalkthroughToggle'),
+        walkthroughBtnCount: document.getElementById('walkthroughBtnCount'),
+        labWalkthroughDrawer: document.getElementById('labWalkthroughDrawer'),
+        walkthroughProgressText: document.getElementById('walkthroughProgressText'),
+        btnWalkthroughReset: document.getElementById('btnWalkthroughReset'),
+        btnWalkthroughClose: document.getElementById('btnWalkthroughClose'),
+        walkthroughCheckboxes: Array.from(document.querySelectorAll('#labWalkthroughDrawer input[type="checkbox"]')),
+
+        toggleSafeMode: document.getElementById('toggleSafeMode'),
+        safetyStateLabel: document.getElementById('safetyStateLabel'),
+        stimulusMonitorTitle: document.getElementById('stimulusMonitorTitle'),
+        stimulusEyeTag: document.getElementById('stimulusEyeTag'),
+        staticSchematic: document.getElementById('staticSchematic'),
+        schematicPatternGroup: document.getElementById('schematicPatternGroup'),
+        schematicFlashGroup: document.getElementById('schematicFlashGroup'),
+        schematicChecks: document.getElementById('schematicChecks'),
+        eyeCircleOS: document.getElementById('eyeCircleOS'),
+        eyeCircleOD: document.getElementById('eyeCircleOD'),
+        pathwayOS: document.getElementById('pathwayOS'),
+        pathwayOD: document.getElementById('pathwayOD'),
+        liveStimCanvas: document.getElementById('liveStimCanvas'),
+        liveSafeReturnRow: document.getElementById('liveSafeReturnRow'),
+        btnReturnSafeMode: document.getElementById('btnReturnSafeMode'),
+        acqProgressText: document.getElementById('acqProgressText'),
+        acqProgressPct: document.getElementById('acqProgressPct'),
+        acqProgressFill: document.getElementById('acqProgressFill'),
+
+        modePattern: document.getElementById('modePattern'),
+        modeFlash: document.getElementById('modeFlash'),
+        selectPreset: document.getElementById('selectPreset'),
+        presetDescription: document.getElementById('presetDescription'),
+        eyeOS: document.getElementById('eyeOS'),
+        eyeOD: document.getElementById('eyeOD'),
+
+        sliderCheckWidth: document.getElementById('sliderCheckWidth'),
+        valCheckWidth: document.getElementById('valCheckWidth'),
+        checkWidthHint: document.getElementById('checkWidthHint'),
+        sliderContrast: document.getElementById('sliderContrast'),
+        valContrast: document.getElementById('valContrast'),
+        sliderLuminance: document.getElementById('sliderLuminance'),
+        valLuminance: document.getElementById('valLuminance'),
+        sliderDefocus: document.getElementById('sliderDefocus'),
+        valDefocus: document.getElementById('valDefocus'),
+        btnResetParams: document.getElementById('btnResetParams'),
+        paramDriftNotice: document.getElementById('paramDriftNotice'),
+        btnDriftReset: document.getElementById('btnDriftReset'),
+
+        polPosUp: document.getElementById('polPosUp'),
+        polNegUp: document.getElementById('polNegUp'),
+        toggleArtifactRej: document.getElementById('toggleArtifactRej'),
+        toggleSEM: document.getElementById('toggleSEM'),
+        toggleGroundTruth: document.getElementById('toggleGroundTruth'),
+        legendSEM: document.getElementById('legendSEM'),
+        legendTruth: document.getElementById('legendTruth'),
+
+        btnPlus1: document.getElementById('btnPlus1'),
+        btnPlus10: document.getElementById('btnPlus10'),
+        btnRun100: document.getElementById('btnRun100'),
+        btnInstant100: document.getElementById('btnInstant100'),
+        btnReset: document.getElementById('btnReset'),
+
+        metricAccepted: document.getElementById('metricAccepted'),
+        metricTotalPresented: document.getElementById('metricTotalPresented'),
+        metricRejected: document.getElementById('metricRejected'),
+        metricRejectPct: document.getElementById('metricRejectPct'),
+        metricNoiseRed: document.getElementById('metricNoiseRed'),
+        metricNoiseSub: document.getElementById('metricNoiseSub'),
+        metricSNR: document.getElementById('metricSNR'),
+        metricSNRSub: document.getElementById('metricSNRSub'),
+
+        rawCanvas: document.getElementById('rawCanvas'),
+        rawTrialStatus: document.getElementById('rawTrialStatus'),
+        trialHistoryStatus: document.getElementById('trialHistoryStatus'),
+        trialHistoryGrid: document.getElementById('trialHistoryGrid'),
+        historySlots: Array.from(document.querySelectorAll('#trialHistoryGrid .history-slot')),
+        avgCanvas: document.getElementById('avgCanvas'),
+        avgHoverReadout: document.getElementById('avgHoverReadout'),
+
+        readoutM1: document.getElementById('readoutM1'),
+        readoutP2: document.getElementById('readoutP2'),
+        readoutDeltaLat: document.getElementById('readoutDeltaLat'),
+        readoutPeakToPeak: document.getElementById('readoutPeakToPeak'),
+        btnLogMeasurement: document.getElementById('btnLogMeasurement'),
+
+        btnExportRaw: document.getElementById('btnExportRaw'),
+        btnExportAvg: document.getElementById('btnExportAvg'),
+        btnExportRawTop: document.getElementById('btnExportRawTop'),
+        btnExportAvgTop: document.getElementById('btnExportAvgTop'),
+        btnClearLog: document.getElementById('btnClearLog'),
+        measurementTableBody: document.getElementById('measurementTableBody'),
+
+        photoModal: document.getElementById('photoModal'),
+        btnModalCancel: document.getElementById('btnModalCancel'),
+        btnModalConfirm: document.getElementById('btnModalConfirm')
+      };
+
+      // =========================================================================
+      // 4. PHYSIOLOGICAL SIGNAL ENGINE
+      // =========================================================================
+
+      // Box-Muller standard normal RNG
+      function randn() {
+        let u = 0, v = 0;
+        while (u === 0) u = Math.random();
+        while (v === 0) v = Math.random();
+        return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+      }
+
+      /**
+       * Computes physiologically coupled latency shift (ms), amplitude multiplier,
+       * and Gaussian temporal dispersion factor from current experimental & clinical state.
+       */
+      function computePhysiologyModifiers() {
+        const isPattern = state.stimulusMode === 'pattern';
+        const w = state.checkWidth;     // 0.25 .. 1.00 deg
+        const c = state.contrast;       // 10 .. 100 %
+        const L = state.luminance;      // 10 .. 100 cd/m^2
+        const D = state.defocus;        // 0 .. 4 D
+
+        let dLat = 0;
+        let ampScale = 1.0;
+        let widthScale = 1.0;
+
+        // 1. Check Width coupling (Pattern Reversal only)
+        // Smaller checks slightly prolong P100 (+4 ms at 0.25 deg) and heighten defocus sensitivity
+        const smallCheckNorm = (1.0 - w) / 0.75; // 0 at 1.0 deg, 1 at 0.25 deg
+        if (isPattern) {
+          dLat += 4.0 * smallCheckNorm;
+          // Crisp small checks slightly increase foveal response before blur attenuation
+          ampScale *= (1.0 + 0.06 * smallCheckNorm);
+        }
+
+        // 2. Michelson Contrast coupling (default 85%)
+        // Below 50%, P100 amplitude drops sharply and latency increases up to +15 ms
+        if (isPattern) {
+          let dLatC = 0;
+          let ampC = 1.0;
+          if (c >= 50) {
+            dLatC = 1.5 * ((85 - c) / 35); // 0 ms at 85%, +1.5 ms at 50%, -0.64 ms at 100%
+            ampC = 0.90 + 0.10 * ((c - 50) / 35); // 1.00 at 85%, 0.90 at 50%, 1.04 at 100%
+          } else {
+            const belowNorm = (50 - c) / 40; // 0 at 50%, 1 at 10%
+            dLatC = 1.5 + 13.5 * Math.pow(belowNorm, 1.35); // up to +15.0 ms at 10%
+            ampC = 0.90 * Math.pow(c / 50, 1.35); // sharp drop below 50%
+          }
+          dLat += dLatC;
+          ampScale *= ampC;
+        } else {
+          // Flash VEP has milder sensitivity to contrast slider
+          const cNorm = (85 - c) / 75;
+          dLat += Math.max(-1.0, 3.5 * cNorm);
+          ampScale *= Math.max(0.55, 1.0 - 0.30 * Math.max(0, cNorm));
+        }
+
+        // 3. Mean Luminance coupling (default 50 cd/m^2)
+        // Lower luminance prolongs P100 latency (~10-15 ms per log unit; 14 ms/log unit)
+        const logRatio = Math.log10(50.0 / L); // 0 at 50, +0.699 at 10, -0.301 at 100
+        dLat += 14.0 * logRatio;
+        ampScale *= Math.max(0.68, 1.0 - 0.22 * Math.max(0, logRatio));
+
+        // 4. Refractive Defocus / Poor Fixation coupling (0 to 4 D)
+        // Strongly attenuates amplitude & delays latency for Pattern Reversal (amplified by small checks);
+        // minimal effect on Flash VEP.
+        if (isPattern) {
+          const blurSensitivity = 1.0 + 1.35 * smallCheckNorm; // 1.0 at 1.0 deg, 2.35 at 0.25 deg
+          const effectiveD = D * blurSensitivity;
+          ampScale *= Math.exp(-0.34 * effectiveD);
+          dLat += 4.2 * D * (1.0 + 0.55 * smallCheckNorm);
+          widthScale *= (1.0 + 0.08 * D);
+        } else {
+          ampScale *= (1.0 - 0.025 * D);
+          dLat += 0.5 * D;
+        }
+
+        // 5. Clinical Case Preset + Eye Tested (OS vs OD)
+        if (state.preset === 'optic_neuritis' && state.eye === 'OS') {
+          // Unilateral Optic Neuritis / MS (Left Eye): +38 ms delay, ~85% amplitude
+          dLat += 38.0;
+          ampScale *= 0.85;
+          widthScale *= 1.16;
+        } else if (state.preset === 'compressive' && state.eye === 'OS') {
+          // Compressive Lesion (Left Eye): ~40% amplitude, mild +12 ms latency delay
+          dLat += 12.0;
+          ampScale *= 0.40;
+          widthScale *= 1.08;
+        }
+
+        return { dLat, ampScale, widthScale };
+      }
+
+      /**
+       * Evaluates noise-free True_VEP(t) across all 351 samples (-50..+300 ms).
+       * Optional trialLatencyJitterMs adds small physiological inter-trial jitter (larger in Flash VEP).
+       */
+      function computeTrueVEP(trialLatencyJitterMs = 0, trialAmpJitter = 1.0) {
+        const out = new Float64Array(N_SAMPLES);
+        const comps = state.stimulusMode === 'pattern' ? PATTERN_COMPONENTS : FLASH_COMPONENTS;
+        const { dLat, ampScale, widthScale } = computePhysiologyModifiers();
+
+        for (let i = 0; i < N_SAMPLES; i++) {
+          const t = T_START + i;
+          let v = 0;
+          for (let k = 0; k < comps.length; k++) {
+            const c = comps[k];
+            const mu = c.t0 + dLat + trialLatencyJitterMs;
+            const sigma = c.sigma * widthScale;
+            const z = (t - mu) / sigma;
+            v += (c.amp * ampScale * trialAmpJitter) * Math.exp(-0.5 * z * z);
+          }
+          out[i] = v;
+        }
+        return out;
+      }
+
+      /**
+       * Generates realistic spontaneous Background_EEG(t):
+       *  - 1/f pink noise (Paul Kellet 7-pole filter, warmed up)
+       *  - Randomized-phase occipital alpha rhythm (8-12 Hz, 15-25 uV)
+       *  - Mild high-frequency EMG noise (~3 uV RMS)
+       * Exact zero DC offset across the epoch.
+       */
+      function generateBackgroundEEG() {
+        const bg = new Float64Array(N_SAMPLES);
+
+        // Paul Kellet pink noise state variables
+        let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+        const warmup = 80;
+        const pinkGain = 2.15; // yields ~7.5 uV RMS organic 1/f background
+
+        for (let i = -warmup; i < N_SAMPLES; i++) {
+          const white = randn();
+          b0 = 0.99886 * b0 + white * 0.0555179;
+          b1 = 0.99332 * b1 + white * 0.0750759;
+          b2 = 0.96900 * b2 + white * 0.1538520;
+          b3 = 0.86650 * b3 + white * 0.3104856;
+          b4 = 0.55000 * b4 + white * 0.5329522;
+          b5 = -0.7616 * b5 - white * 0.0168980;
+          const pink = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * pinkGain;
+          b6 = white * 0.115926;
+          if (i >= 0) {
+            bg[i] = pink;
+          }
+        }
+
+        // Randomized-phase alpha rhythm (8-12 Hz, ~15-25 uV amplitude) with subtle spindle modulation
+        const alphaFreq = 8.0 + Math.random() * 4.0;
+        const alphaAmp = 15.0 + Math.random() * 10.0; // 15-25 uV
+        const alphaPhase = Math.random() * 2.0 * Math.PI;
+        const modFreq = 0.8 + Math.random() * 1.4;
+        const modPhase = Math.random() * 2.0 * Math.PI;
+
+        // Subtle secondary low-beta component for organic spectral richness
+        const betaFreq = 15.0 + Math.random() * 7.0;
+        const betaAmp = 2.0 + Math.random() * 2.5;
+        const betaPhase = Math.random() * 2.0 * Math.PI;
+
+        let meanSum = 0;
+        for (let i = 0; i < N_SAMPLES; i++) {
+          const tSec = (T_START + i) / SAMPLE_RATE;
+          const spindle = 0.72 + 0.28 * Math.sin(2.0 * Math.PI * modFreq * tSec + modPhase);
+          const alpha = alphaAmp * spindle * Math.sin(2.0 * Math.PI * alphaFreq * tSec + alphaPhase);
+          const beta = betaAmp * Math.sin(2.0 * Math.PI * betaFreq * tSec + betaPhase);
+          const emg = randn() * 3.0; // ~3 uV high-frequency EMG noise
+
+          const val = bg[i] + alpha + beta + emg;
+          bg[i] = val;
+          meanSum += val;
+        }
+
+        // Enforce exact zero DC offset on background EEG
+        const dcOffset = meanSum / N_SAMPLES;
+        for (let i = 0; i < N_SAMPLES; i++) {
+          bg[i] -= dcOffset;
+        }
+
+        return bg;
+      }
+
+      /**
+       * Generates a single trial: True_VEP(t) + Background_EEG(t) + Artifact(t).
+       */
+      function generateSingleTrial() {
+        // Flash VEP has higher physiological inter-trial latency & amplitude jitter
+        const isFlash = state.stimulusMode === 'flash';
+        const latJitter = isFlash ? randn() * 4.0 : randn() * 0.8;
+        const ampJitter = isFlash ? Math.max(0.7, 1.0 + randn() * 0.14) : Math.max(0.85, 1.0 + randn() * 0.05);
+
+        const vep = computeTrueVEP(latJitter, ampJitter);
+        const bg = generateBackgroundEEG();
+        const trial = new Float64Array(N_SAMPLES);
+
+        const injectArtifact = Math.random() < ARTIFACT_PROB;
+        let artCenter = 0, artAmp = 0, artSigma = 40, artSign = 1;
+        if (injectArtifact) {
+          artCenter = -15 + Math.random() * 270;
+          artSign = Math.random() < 0.5 ? 1 : -1;
+          artAmp = artSign * (62 + Math.random() * 38); // guaranteed > ±55 uV
+          artSigma = 26 + Math.random() * 28;
+        }
+
+        let peakAbs = 0;
+        for (let i = 0; i < N_SAMPLES; i++) {
+          let val = vep[i] + bg[i];
+          if (injectArtifact) {
+            const t = T_START + i;
+            const z = (t - artCenter) / artSigma;
+            val += artAmp * Math.exp(-0.5 * z * z) + randn() * 4.5 * Math.exp(-0.25 * z * z);
+          }
+          trial[i] = val;
+          const absV = Math.abs(val);
+          if (absV > peakAbs) peakAbs = absV;
+        }
+
+        return { trial, peakAbs };
+      }
+
+      /**
+       * Acquires a single trial, applies optional ±50 uV artifact rejection,
+       * and updates running Grand Average and exact SEM buffers.
+       */
+      function acquireOneTrial(triggerVisual = true) {
+        const { trial, peakAbs } = generateSingleTrial();
+        state.presentedCount += 1;
+        state.latestTrial = trial;
+        state.latestTrialPeakAbs = peakAbs;
+        state.inspectedTrialIndex = null;
+
+        const isRejected = state.artifactRejection && peakAbs > ARTIFACT_THRESHOLD_UV;
+        state.latestTrialRejected = isRejected;
+
+        if (isRejected) {
+          state.rejectedCount += 1;
+        } else {
+          state.acceptedTrials.push(trial);
+          const N = state.acceptedTrials.length;
+          for (let i = 0; i < N_SAMPLES; i++) {
+            const x = trial[i];
+            state.sumWave[i] += x;
+            state.sumSqWave[i] += x * x;
+            const mean = state.sumWave[i] / N;
+            state.meanWave[i] = mean;
+            if (N > 1) {
+              // Unbiased sample variance: (sumSq - N*mean^2) / (N - 1)
+              const variance = Math.max(0, (state.sumSqWave[i] - N * mean * mean) / (N - 1));
+              state.semWave[i] = Math.sqrt(variance / N);
+            } else {
+              state.semWave[i] = 0;
+            }
+          }
+        }
+
+        if (triggerVisual && !state.safeMode) {
+          triggerLiveStimulusPulse();
+        }
+      }
+
+      /**
+       * Computes Estimated SNR from the running Grand Average waveform:
+       * Ratio of RMS in evoked response window (+40 to +220 ms) to RMS in pre-stimulus baseline (-50 to 0 ms).
+       */
+      function computeEstimatedSNR() {
+        const N = state.acceptedTrials.length;
+        if (N === 0) return null;
+
+        let baseSq = 0;
+        let baseCount = 0;
+        for (let t = -50; t <= 0; t++) {
+          const v = state.meanWave[t - T_START];
+          baseSq += v * v;
+          baseCount++;
+        }
+        const rmsBase = Math.sqrt(baseSq / baseCount);
+
+        let sigSq = 0;
+        let sigCount = 0;
+        for (let t = 40; t <= 220; t++) {
+          const v = state.meanWave[t - T_START];
+          sigSq += v * v;
+          sigCount++;
+        }
+        const rmsSig = Math.sqrt(sigSq / sigCount);
+
+        const safeBase = Math.max(rmsBase, 0.15);
+        const linearRatio = rmsSig / safeBase;
+        const db = 20 * Math.log10(Math.max(linearRatio, 0.01));
+        return { linearRatio, db };
+      }
+
+      // =========================================================================
+      // 5. LIVE STIMULUS MONITOR (SAFE SCHEMATIC & OPTIONAL LIVE PREVIEW)
+      // =========================================================================
+
+      function renderStaticSchematic() {
+        const isPattern = state.stimulusMode === 'pattern';
+        dom.schematicPatternGroup.style.display = isPattern ? '' : 'none';
+        dom.schematicFlashGroup.style.display = isPattern ? 'none' : '';
+        dom.stimulusMonitorTitle.textContent = state.safeMode
+          ? (isPattern ? 'Static Schematic (Pattern Reversal)' : 'Static Schematic (Flash VEP)')
+          : (isPattern ? 'Live Preview (Pattern Reversal)' : 'Live Preview (Flash VEP)');
+        dom.stimulusEyeTag.textContent = 'Eye: ' + state.eye;
+
+        // Highlight active eye & pathway on schematic
+        const isOS = state.eye === 'OS';
+        dom.eyeCircleOS.setAttribute('fill', isOS ? '#EFF6FF' : '#F1F5F9');
+        dom.eyeCircleOS.setAttribute('stroke', isOS ? '#1D4ED8' : '#94A3B8');
+        dom.eyeCircleOS.setAttribute('stroke-width', isOS ? '1.8' : '1.2');
+        dom.pathwayOS.setAttribute('stroke', isOS ? '#1D4ED8' : '#CBD5E1');
+        dom.pathwayOS.setAttribute('stroke-width', isOS ? '1.8' : '1.2');
+
+        dom.eyeCircleOD.setAttribute('fill', !isOS ? '#EFF6FF' : '#F1F5F9');
+        dom.eyeCircleOD.setAttribute('stroke', !isOS ? '#1D4ED8' : '#94A3B8');
+        dom.eyeCircleOD.setAttribute('stroke-width', !isOS ? '1.8' : '1.2');
+        dom.pathwayOD.setAttribute('stroke', !isOS ? '#1D4ED8' : '#CBD5E1');
+        dom.pathwayOD.setAttribute('stroke-width', !isOS ? '1.8' : '1.2');
+
+        // Draw static checkerboard squares inside SVG scaled to checkWidth
+        const g = dom.schematicChecks;
+        while (g.firstChild) g.removeChild(g.firstChild);
+        const gridCount = Math.max(4, Math.min(12, Math.round(6 / state.checkWidth)));
+        const boxSize = 72;
+        const cell = boxSize / gridCount;
+        const lumNorm = state.luminance / 100;
+        const cNorm = state.contrast / 100;
+        const lMax = Math.min(255, Math.round(255 * Math.min(1, lumNorm * (1 + cNorm))));
+        const lMin = Math.max(0, Math.round(255 * Math.max(0, lumNorm * (1 - cNorm))));
+        const lightCol = `rgb(${lMax},${lMax},${lMax})`;
+        const darkCol = `rgb(${lMin},${lMin},${lMin})`;
+
+        for (let r = 0; r < gridCount; r++) {
+          for (let col = 0; col < gridCount; col++) {
+            const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+            rect.setAttribute('x', (10 + col * cell).toFixed(2));
+            rect.setAttribute('y', (16 + r * cell).toFixed(2));
+            rect.setAttribute('width', (cell + 0.3).toFixed(2));
+            rect.setAttribute('height', (cell + 0.3).toFixed(2));
+            rect.setAttribute('fill', (r + col) % 2 === 0 ? darkCol : lightCol);
+            g.appendChild(rect);
+          }
+        }
+      }
+
+      function renderLiveStimulusCanvas() {
+        if (state.safeMode) return;
+        const canvas = dom.liveStimCanvas;
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+
+        const W = rect.width;
+        const H = rect.height;
+        ctx.clearRect(0, 0, W, H);
+
+        // Apply optical defocus blur visually
+        const blurPx = state.stimulusMode === 'pattern' ? state.defocus * 1.6 : 0;
+        ctx.filter = blurPx > 0 ? `blur(${blurPx.toFixed(1)}px)` : 'none';
+
+        if (state.stimulusMode === 'pattern') {
+          const rows = Math.max(4, Math.min(14, Math.round(6 / state.checkWidth)));
+          const cell = H / rows;
+          const cols = Math.ceil(W / cell);
+          const lumNorm = state.luminance / 100;
+          const cNorm = state.contrast / 100;
+          const lMax = Math.min(255, Math.round(255 * Math.min(1, lumNorm * (1 + cNorm))));
+          const lMin = Math.max(0, Math.round(255 * Math.max(0, lumNorm * (1 - cNorm))));
+          const lightCol = `rgb(${lMax},${lMax},${lMax})`;
+          const darkCol = `rgb(${lMin},${lMin},${lMin})`;
+
+          for (let r = 0; r < rows; r++) {
+            for (let col = 0; col < cols; col++) {
+              const isDark = ((r + col + state.checkerPhase) % 2) === 0;
+              ctx.fillStyle = isDark ? darkCol : lightCol;
+              ctx.fillRect(col * cell, r * cell, Math.ceil(cell), Math.ceil(cell));
+            }
+          }
+          // Fixation dot (sharp)
+          ctx.filter = 'none';
+          ctx.fillStyle = '#DC2626';
+          ctx.beginPath();
+          ctx.arc(W / 2, H / 2, 4, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          // Flash diffuser preview
+          const base = Math.round(25 + (state.luminance / 100) * 65);
+          const flashBoost = Math.round(state.flashIntensity * 165);
+          const v = Math.min(255, base + flashBoost);
+          ctx.fillStyle = `rgb(${Math.round(base * 0.6)}, ${Math.round(base * 0.6)}, ${Math.round(base * 0.65)})`;
+          ctx.fillRect(0, 0, W, H);
+
+          const grad = ctx.createRadialGradient(W / 2, H / 2, 4, W / 2, H / 2, H * 0.48);
+          grad.addColorStop(0, `rgb(${v}, ${v}, ${Math.min(255, v + 10)})`);
+          grad.addColorStop(1, `rgb(${base}, ${base}, ${base})`);
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(W / 2, H / 2, H * 0.42, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.filter = 'none';
+      }
+
+      function triggerLiveStimulusPulse() {
+        // Throttle visual reversal/flash rate to <= 2 Hz for viewer comfort even in Live Preview
+        const now = performance.now();
+        if (now - state.lastVisualFlipTime < 480) return;
+        state.lastVisualFlipTime = now;
+
+        if (state.stimulusMode === 'pattern') {
+          state.checkerPhase = 1 - state.checkerPhase;
+          renderLiveStimulusCanvas();
+        } else {
+          state.flashIntensity = 1.0;
+          renderLiveStimulusCanvas();
+          setTimeout(() => {
+            state.flashIntensity = 0;
+            renderLiveStimulusCanvas();
+          }, 120);
+        }
+      }
+
+      function applySafetyModeUI() {
+        dom.toggleSafeMode.checked = state.safeMode;
+        if (state.safeMode) {
+          dom.safetyStateLabel.textContent = 'Safe Mode ON';
+          dom.safetyStateLabel.className = 'safety-state-safe';
+          dom.staticSchematic.style.display = 'block';
+          dom.liveStimCanvas.style.display = 'none';
+          dom.liveSafeReturnRow.style.display = 'none';
+          renderStaticSchematic();
+        } else {
+          dom.safetyStateLabel.textContent = 'Live Preview Active';
+          dom.safetyStateLabel.className = 'safety-state-live';
+          dom.staticSchematic.style.display = 'none';
+          dom.liveStimCanvas.style.display = 'block';
+          dom.liveSafeReturnRow.style.display = 'block';
+          renderStaticSchematic();
+          renderLiveStimulusCanvas();
+        }
+      }
+
+      // =========================================================================
+      // 6. HIGH-DPI OSCILLOSCOPE CANVAS RENDERING
+      // =========================================================================
+
+      const PLOT_PAD_RAW = { left: 54, right: 18, top: 16, bottom: 26 };
+      const PLOT_PAD_AVG = { left: 54, right: 18, top: 34, bottom: 30 };
+
+      function prepareHiDPICanvas(canvas) {
+        const rect = canvas.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        const w = Math.max(10, Math.round(rect.width));
+        const h = Math.max(10, Math.round(rect.height));
+        if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+          canvas.width = Math.round(w * dpr);
+          canvas.height = Math.round(h * dpr);
+        }
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { ctx, width: w, height: h };
+      }
+
+      function timeToX(tMs, pad, plotW) {
+        return pad.left + ((tMs - T_START) / (T_END - T_START)) * plotW;
+      }
+
+      function xToTime(x, pad, plotW) {
+        const frac = (x - pad.left) / plotW;
+        return Math.round(Math.max(T_START, Math.min(T_END, T_START + frac * (T_END - T_START))));
+      }
+
+      function uvToY(uv, yMax, pad, plotH) {
+        const sign = state.polarity === 'pos-up' ? 1 : -1;
+        const normalized = (uv * sign) / yMax; // +1 at top, -1 at bottom
+        return pad.top + plotH * 0.5 * (1 - normalized);
+      }
+
+      function drawOscilloscopeGrid(ctx, width, height, pad, yMax, yTicks) {
+        const plotW = width - pad.left - pad.right;
+        const plotH = height - pad.top - pad.bottom;
+
+        // Clean background
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, width, height);
+
+        // Plot interior tint
+        ctx.fillStyle = '#FCFDFE';
+        ctx.fillRect(pad.left, pad.top, plotW, plotH);
+
+        // Minor vertical grid lines every 10 ms
+        ctx.strokeStyle = '#F1F5F9';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let t = -50; t <= 300; t += 10) {
+          if (t % 50 === 0) continue;
+          const x = Math.floor(timeToX(t, pad, plotW)) + 0.5;
+          ctx.moveTo(x, pad.top);
+          ctx.lineTo(x, pad.top + plotH);
+        }
+        ctx.stroke();
+
+        // Major vertical grid lines every 50 ms
+        ctx.strokeStyle = '#E2E8F0';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let t = -50; t <= 300; t += 50) {
+          const x = Math.floor(timeToX(t, pad, plotW)) + 0.5;
+          ctx.moveTo(x, pad.top);
+          ctx.lineTo(x, pad.top + plotH);
+        }
+        ctx.stroke();
+
+        // Horizontal grid lines for yTicks
+        ctx.strokeStyle = '#E2E8F0';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let k = 0; k < yTicks.length; k++) {
+          const uv = yTicks[k];
+          if (uv === 0) continue;
+          const y = Math.floor(uvToY(uv, yMax, pad, plotH)) + 0.5;
+          ctx.moveTo(pad.left, y);
+          ctx.lineTo(pad.left + plotW, y);
+        }
+        ctx.stroke();
+
+        // Zero baseline (0 uV)
+        const y0 = Math.floor(uvToY(0, yMax, pad, plotH)) + 0.5;
+        ctx.strokeStyle = '#94A3B8';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y0);
+        ctx.lineTo(pad.left + plotW, y0);
+        ctx.stroke();
+
+        // Stimulus trigger line at t = 0 ms
+        const x0 = Math.floor(timeToX(0, pad, plotW)) + 0.5;
+        ctx.save();
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.moveTo(x0, pad.top);
+        ctx.lineTo(x0, pad.top + plotH);
+        ctx.stroke();
+        ctx.restore();
+
+        // Outer plot border
+        ctx.strokeStyle = '#CBD5E1';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(pad.left + 0.5, pad.top + 0.5, plotW - 1, plotH - 1);
+
+        // X-axis labels
+        ctx.fillStyle = '#475569';
+        ctx.font = '11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        for (let t = -50; t <= 300; t += 50) {
+          const x = timeToX(t, pad, plotW);
+          ctx.fillText(t === 0 ? '0 ms' : String(t), x, pad.top + plotH + 6);
+        }
+
+        // Y-axis labels
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        for (let k = 0; k < yTicks.length; k++) {
+          const uv = yTicks[k];
+          const y = uvToY(uv, yMax, pad, plotH);
+          const lbl = uv > 0 ? '+' + uv : String(uv);
+          ctx.fillText(lbl, pad.left - 8, y);
+        }
+
+        // Polarity / Unit indicator on Y axis
+        ctx.save();
+        ctx.fillStyle = '#64748B';
+        ctx.font = '600 10.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        const polText = state.polarity === 'pos-up' ? '+µV ↑' : '−µV ↑';
+        ctx.fillText(polText, 6, pad.top + 2);
+        ctx.restore();
+
+        // Trigger label at t = 0
+        ctx.fillStyle = '#334155';
+        ctx.font = '600 10px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText('Stim (0 ms)', x0 + 4, pad.top + 4);
+
+        return { plotW, plotH };
+      }
+
+      function drawRawCanvas() {
+        const { ctx, width, height } = prepareHiDPICanvas(dom.rawCanvas);
+        const yMax = 60;
+        const yTicks = [60, 30, 0, -30, -60];
+        const { plotW, plotH } = drawOscilloscopeGrid(ctx, width, height, PLOT_PAD_RAW, yMax, yTicks);
+
+        // Draw ±50 uV artifact rejection thresholds if enabled
+        if (state.artifactRejection) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(220, 38, 38, 0.45)';
+          ctx.lineWidth = 1;
+          ctx.setLineDash([5, 4]);
+          const yPlus = Math.floor(uvToY(ARTIFACT_THRESHOLD_UV, yMax, PLOT_PAD_RAW, plotH)) + 0.5;
+          const yMinus = Math.floor(uvToY(-ARTIFACT_THRESHOLD_UV, yMax, PLOT_PAD_RAW, plotH)) + 0.5;
+          ctx.beginPath();
+          ctx.moveTo(PLOT_PAD_RAW.left, yPlus);
+          ctx.lineTo(PLOT_PAD_RAW.left + plotW, yPlus);
+          ctx.moveTo(PLOT_PAD_RAW.left, yMinus);
+          ctx.lineTo(PLOT_PAD_RAW.left + plotW, yMinus);
+          ctx.stroke();
+
+          ctx.fillStyle = 'rgba(185, 28, 28, 0.8)';
+          ctx.font = '10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'bottom';
+          ctx.fillText('±50 µV threshold', PLOT_PAD_RAW.left + plotW - 6, Math.min(yPlus, yMinus) - 2);
+          ctx.restore();
+        }
+
+        const inspecting = state.inspectedTrialIndex !== null && state.acceptedTrials[state.inspectedTrialIndex];
+        const activeTrial = inspecting ? state.acceptedTrials[state.inspectedTrialIndex] : state.latestTrial;
+
+        if (!activeTrial) {
+          ctx.fillStyle = '#64748B';
+          ctx.font = '12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('No raw EEG trial acquired yet — click "+1 Trial" or "Run 100 Trials"', PLOT_PAD_RAW.left + plotW / 2, PLOT_PAD_RAW.top + plotH / 2);
+          return;
+        }
+
+        // Clip waveform to plot bounds
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(PLOT_PAD_RAW.left + 1, PLOT_PAD_RAW.top + 1, plotW - 2, plotH - 2);
+        ctx.clip();
+
+        ctx.strokeStyle = (!inspecting && state.latestTrialRejected) ? '#DC2626' : (inspecting ? '#1D4ED8' : '#1E293B');
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        for (let i = 0; i < N_SAMPLES; i++) {
+          const x = timeToX(T_START + i, PLOT_PAD_RAW, plotW);
+          const y = uvToY(activeTrial[i], yMax, PLOT_PAD_RAW, plotH);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function computePeakAbs(arr) {
+        let m = 0;
+        for (let i = 0; i < arr.length; i++) {
+          const a = Math.abs(arr[i]);
+          if (a > m) m = a;
+        }
+        return m;
+      }
+
+      function drawTrialHistory() {
+        const N = state.acceptedTrials.length;
+        const startIdx = Math.max(0, N - 5);
+        const visibleCount = Math.min(5, N);
+
+        if (N === 0) {
+          dom.trialHistoryStatus.textContent = 'No accepted trials yet';
+          dom.trialHistoryStatus.className = 'plot-status';
+        } else {
+          // Compute mean peak-to-peak / RMS consistency across the visible last trials
+          let sumRms = 0;
+          for (let k = startIdx; k < N; k++) {
+            const tr = state.acceptedTrials[k];
+            let sq = 0;
+            for (let i = 0; i < N_SAMPLES; i++) sq += tr[i] * tr[i];
+            sumRms += Math.sqrt(sq / N_SAMPLES);
+          }
+          const avgRms = sumRms / visibleCount;
+          dom.trialHistoryStatus.textContent = `Showing #${startIdx + 1}–#${N} · Mean RMS ${avgRms.toFixed(1)} µV · Click to inspect`;
+          dom.trialHistoryStatus.className = 'plot-status';
+        }
+
+        const yMax = 60;
+        const pad = { left: 4, right: 4, top: 6, bottom: 6 };
+
+        for (let slotIdx = 0; slotIdx < 5; slotIdx++) {
+          const slotEl = dom.historySlots[slotIdx];
+          const numEl = slotEl.querySelector('.history-slot-num');
+          const peakEl = slotEl.querySelector('.history-slot-peak');
+          const canvas = slotEl.querySelector('.history-spark-canvas');
+          const { ctx, width, height } = prepareHiDPICanvas(canvas);
+          const plotW = width - pad.left - pad.right;
+          const plotH = height - pad.top - pad.bottom;
+
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, width, height);
+
+          const trialIdx = startIdx + slotIdx;
+          const hasTrial = slotIdx < visibleCount && trialIdx < N;
+
+          if (!hasTrial) {
+            slotEl.classList.add('empty');
+            slotEl.classList.remove('active-inspect');
+            slotEl.disabled = true;
+            slotEl.removeAttribute('data-trial-index');
+            numEl.textContent = `Slot ${slotIdx + 1}`;
+            peakEl.textContent = '—';
+
+            // Subtle empty guide baseline + trigger
+            const y0 = Math.floor(pad.top + plotH * 0.5) + 0.5;
+            const x0 = Math.floor(timeToX(0, pad, plotW)) + 0.5;
+            ctx.strokeStyle = '#E2E8F0';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(pad.left, y0);
+            ctx.lineTo(pad.left + plotW, y0);
+            ctx.stroke();
+
+            ctx.save();
+            ctx.setLineDash([2, 2]);
+            ctx.beginPath();
+            ctx.moveTo(x0, pad.top);
+            ctx.lineTo(x0, pad.top + plotH);
+            ctx.stroke();
+            ctx.restore();
+            continue;
+          }
+
+          const trial = state.acceptedTrials[trialIdx];
+          const peakAbs = computePeakAbs(trial);
+          const isLatest = trialIdx === N - 1;
+          const isInspected = state.inspectedTrialIndex === trialIdx;
+
+          slotEl.classList.remove('empty');
+          slotEl.classList.toggle('active-inspect', isInspected);
+          slotEl.disabled = false;
+          slotEl.setAttribute('data-trial-index', String(trialIdx));
+          numEl.textContent = isLatest ? `#${trialIdx + 1} (Latest)` : `#${trialIdx + 1}`;
+          peakEl.textContent = `±${peakAbs.toFixed(0)} µV`;
+
+          // Subtle evoked response window band (+60 to +160 ms) for visual consistency comparison
+          const xWinStart = timeToX(60, pad, plotW);
+          const xWinEnd = timeToX(160, pad, plotW);
+          ctx.fillStyle = 'rgba(29, 78, 216, 0.045)';
+          ctx.fillRect(xWinStart, pad.top, xWinEnd - xWinStart, plotH);
+
+          // 0 uV baseline
+          const y0 = Math.floor(uvToY(0, yMax, pad, plotH)) + 0.5;
+          ctx.strokeStyle = '#CBD5E1';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(pad.left, y0);
+          ctx.lineTo(pad.left + plotW, y0);
+          ctx.stroke();
+
+          // t = 0 ms stimulus trigger line
+          const x0 = Math.floor(timeToX(0, pad, plotW)) + 0.5;
+          ctx.save();
+          ctx.strokeStyle = '#94A3B8';
+          ctx.lineWidth = 1;
+          ctx.setLineDash([2, 2]);
+          ctx.beginPath();
+          ctx.moveTo(x0, pad.top);
+          ctx.lineTo(x0, pad.top + plotH);
+          ctx.stroke();
+          ctx.restore();
+
+          // Faint current Grand Average reference trace (for immediate consistency comparison)
+          if (N >= 2) {
+            ctx.save();
+            ctx.strokeStyle = 'rgba(29, 78, 216, 0.30)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            for (let i = 0; i < N_SAMPLES; i += 2) {
+              const x = timeToX(T_START + i, pad, plotW);
+              const y = uvToY(state.meanWave[i], yMax, pad, plotH);
+              if (i === 0) ctx.moveTo(x, y);
+              else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Single accepted trial sparkline
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(pad.left, pad.top, plotW, plotH);
+          ctx.clip();
+
+          ctx.strokeStyle = isInspected ? '#1D4ED8' : (isLatest ? '#0F172A' : '#334155');
+          ctx.lineWidth = isLatest || isInspected ? 1.35 : 1.15;
+          ctx.beginPath();
+          for (let i = 0; i < N_SAMPLES; i += 2) {
+            const x = timeToX(T_START + i, pad, plotW);
+            const y = uvToY(trial[i], yMax, pad, plotH);
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      function drawAvgCanvas() {
+        const { ctx, width, height } = prepareHiDPICanvas(dom.avgCanvas);
+        const yMax = 20;
+        const yTicks = [20, 15, 10, 5, 0, -5, -10, -15, -20];
+        const { plotW, plotH } = drawOscilloscopeGrid(ctx, width, height, PLOT_PAD_AVG, yMax, yTicks);
+
+        const N = state.acceptedTrials.length;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(PLOT_PAD_AVG.left + 1, PLOT_PAD_AVG.top + 1, plotW - 2, plotH - 2);
+        ctx.clip();
+
+        // Subtle shaded span between M1 and P2 callipers
+        const xM1 = timeToX(state.m1Ms, PLOT_PAD_AVG, plotW);
+        const xP2 = timeToX(state.p2Ms, PLOT_PAD_AVG, plotW);
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.035)';
+        ctx.fillRect(Math.min(xM1, xP2), PLOT_PAD_AVG.top, Math.abs(xP2 - xM1), plotH);
+
+        // 1. Optional ±1 SEM shading
+        if (state.showSEM && N >= 2) {
+          ctx.fillStyle = 'rgba(29, 78, 216, 0.14)';
+          ctx.beginPath();
+          for (let i = 0; i < N_SAMPLES; i++) {
+            const x = timeToX(T_START + i, PLOT_PAD_AVG, plotW);
+            const y = uvToY(state.meanWave[i] + state.semWave[i], yMax, PLOT_PAD_AVG, plotH);
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          for (let i = N_SAMPLES - 1; i >= 0; i--) {
+            const x = timeToX(T_START + i, PLOT_PAD_AVG, plotW);
+            const y = uvToY(state.meanWave[i] - state.semWave[i], yMax, PLOT_PAD_AVG, plotH);
+            ctx.lineTo(x, y);
+          }
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // 2. Optional Ground Truth curve (instructor verification)
+        if (state.showGroundTruth) {
+          const truth = computeTrueVEP(0, 1.0);
+          ctx.save();
+          ctx.strokeStyle = '#6D28D9';
+          ctx.lineWidth = 1.85;
+          ctx.setLineDash([6, 4]);
+          ctx.beginPath();
+          for (let i = 0; i < N_SAMPLES; i++) {
+            const x = timeToX(T_START + i, PLOT_PAD_AVG, plotW);
+            const y = uvToY(truth[i], yMax, PLOT_PAD_AVG, plotH);
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 3. Running Grand Average VEP curve
+        if (N > 0) {
+          ctx.strokeStyle = '#1D4ED8';
+          ctx.lineWidth = 2.25;
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          for (let i = 0; i < N_SAMPLES; i++) {
+            const x = timeToX(T_START + i, PLOT_PAD_AVG, plotW);
+            const y = uvToY(state.meanWave[i], yMax, PLOT_PAD_AVG, plotH);
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = '#64748B';
+          ctx.font = '13px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('Ready for signal averaging — acquire trials to reveal the VEP above background EEG', PLOT_PAD_AVG.left + plotW / 2, PLOT_PAD_AVG.top + plotH / 2 - 14);
+        }
+
+        ctx.restore();
+
+        // 4. Draw Draggable Callipers (M1 and P2) above plot clipping so top tabs render cleanly
+        drawCalliper(ctx, state.m1Ms, 'M1', '#DC2626', PLOT_PAD_AVG, plotW, plotH, yMax, N > 0);
+        drawCalliper(ctx, state.p2Ms, 'P2', '#059669', PLOT_PAD_AVG, plotW, plotH, yMax, N > 0);
+
+        // 5. Subtle hover vertical guide
+        if (state.hoverMs !== null && !state.draggingCursor) {
+          const hx = Math.floor(timeToX(state.hoverMs, PLOT_PAD_AVG, plotW)) + 0.5;
+          ctx.save();
+          ctx.strokeStyle = 'rgba(100, 116, 139, 0.35)';
+          ctx.lineWidth = 1;
+          ctx.setLineDash([2, 3]);
+          ctx.beginPath();
+          ctx.moveTo(hx, PLOT_PAD_AVG.top);
+          ctx.lineTo(hx, PLOT_PAD_AVG.top + plotH);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      function drawCalliper(ctx, ms, label, color, pad, plotW, plotH, yMax, hasData) {
+        const x = Math.floor(timeToX(ms, pad, plotW)) + 0.5;
+
+        // Vertical cursor hairline
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(x, pad.top);
+        ctx.lineTo(x, pad.top + plotH);
+        ctx.stroke();
+
+        // Top draggable handle tab
+        const tabW = 30;
+        const tabH = 19;
+        const tabX = Math.max(pad.left - 4, Math.min(pad.left + plotW - tabW + 4, x - tabW / 2));
+        const tabY = pad.top - tabH - 3;
+
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.roundRect(tabX, tabY, tabW, tabH, 4);
+        ctx.fill();
+
+        // Small pointer triangle under tab
+        ctx.beginPath();
+        ctx.moveTo(x - 4, tabY + tabH);
+        ctx.lineTo(x + 4, tabY + tabH);
+        ctx.lineTo(x, tabY + tabH + 4);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '700 10.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, tabX + tabW / 2, tabY + tabH / 2 + 0.5);
+
+        // Curve intersection dot
+        if (hasData) {
+          const val = state.meanWave[ms - T_START];
+          const clampedUv = Math.max(-yMax, Math.min(yMax, val));
+          const y = uvToY(clampedUv, yMax, pad, plotH);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.arc(x, y, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // 7. UI METRICS, CALLIPER READOUTS & TABLE UPDATES
+      // =========================================================================
+
+      function updateReadoutsAndPlots() {
+        const N = state.acceptedTrials.length;
+        const rej = state.rejectedCount;
+        const total = state.presentedCount;
+
+        // Live metrics strip
+        dom.metricAccepted.textContent = String(N);
+        dom.metricTotalPresented.textContent = `${total} presented`;
+
+        dom.metricRejected.textContent = String(rej);
+        const rejPct = total > 0 ? ((rej / total) * 100).toFixed(1) : '0.0';
+        dom.metricRejectPct.textContent = `${rejPct}% rejected`;
+
+        if (N > 0) {
+          const residualPct = (100 / Math.sqrt(N));
+          const reducedPct = 100 - residualPct;
+          dom.metricNoiseRed.textContent = `${residualPct.toFixed(1)}%`;
+          dom.metricNoiseSub.textContent = `−${reducedPct.toFixed(1)}% noise removed`;
+
+          const snr = computeEstimatedSNR();
+          dom.metricSNR.textContent = `${snr.linearRatio.toFixed(2)}×`;
+          dom.metricSNRSub.textContent = `${snr.db >= 0 ? '+' : ''}${snr.db.toFixed(1)} dB`;
+        } else {
+          dom.metricNoiseRed.textContent = '—';
+          dom.metricNoiseSub.textContent = 'Theoretical residual';
+          dom.metricSNR.textContent = '—';
+          dom.metricSNRSub.textContent = 'Post-stim vs. baseline';
+        }
+
+        // Latest raw trial status
+        if (state.inspectedTrialIndex !== null && state.acceptedTrials[state.inspectedTrialIndex]) {
+          const peak = computePeakAbs(state.acceptedTrials[state.inspectedTrialIndex]);
+          dom.rawTrialStatus.textContent = `Inspecting Accepted Trial #${state.inspectedTrialIndex + 1} (Peak ${peak.toFixed(1)} µV)`;
+          dom.rawTrialStatus.className = 'plot-status accepted';
+        } else if (!state.latestTrial) {
+          dom.rawTrialStatus.textContent = 'Awaiting trial';
+          dom.rawTrialStatus.className = 'plot-status';
+        } else if (state.latestTrialRejected) {
+          dom.rawTrialStatus.textContent = `Rejected (Peak ${state.latestTrialPeakAbs.toFixed(1)} µV > 50 µV)`;
+          dom.rawTrialStatus.className = 'plot-status rejected';
+        } else {
+          dom.rawTrialStatus.textContent = `Accepted (Peak ${state.latestTrialPeakAbs.toFixed(1)} µV)`;
+          dom.rawTrialStatus.className = 'plot-status accepted';
+        }
+
+        // Calliper readouts
+        const idxM1 = state.m1Ms - T_START;
+        const idxP2 = state.p2Ms - T_START;
+        const dLat = state.p2Ms - state.m1Ms;
+
+        if (N > 0) {
+          const vM1 = state.meanWave[idxM1];
+          const vP2 = state.meanWave[idxP2];
+          const vPP = vP2 - vM1;
+          dom.readoutM1.textContent = `${state.m1Ms} ms · ${fmtSigned(vM1, 2)} µV`;
+          dom.readoutP2.textContent = `${state.p2Ms} ms · ${fmtSigned(vP2, 2)} µV`;
+          dom.readoutDeltaLat.textContent = `${dLat >= 0 ? '+' : ''}${dLat} ms`;
+          dom.readoutPeakToPeak.textContent = `${fmtSigned(vPP, 2)} µV`;
+        } else {
+          dom.readoutM1.textContent = `${state.m1Ms} ms · — µV`;
+          dom.readoutP2.textContent = `${state.p2Ms} ms · — µV`;
+          dom.readoutDeltaLat.textContent = `${dLat >= 0 ? '+' : ''}${dLat} ms`;
+          dom.readoutPeakToPeak.textContent = '— µV';
+        }
+
+        // Button enable states
+        const hasData = N > 0;
+        dom.btnLogMeasurement.disabled = !hasData;
+        dom.btnExportRaw.disabled = !hasData;
+        dom.btnExportAvg.disabled = !hasData;
+        dom.btnExportRawTop.disabled = !hasData;
+        dom.btnExportAvgTop.disabled = !hasData;
+        dom.btnClearLog.disabled = state.measurementLog.length === 0;
+
+        // Drift notice
+        dom.paramDriftNotice.classList.toggle('visible', state.paramsModifiedSinceStart && N > 0);
+
+        // Legend indicators
+        dom.legendSEM.style.display = state.showSEM ? 'inline-flex' : 'none';
+        dom.legendTruth.style.display = state.showGroundTruth ? 'inline-flex' : 'none';
+
+        drawRawCanvas();
+        drawTrialHistory();
+        drawAvgCanvas();
+      }
+
+      function fmtSigned(val, decimals) {
+        const s = val.toFixed(decimals);
+        return val > 0 ? '+' + s : s;
+      }
+
+      function renderMeasurementTable() {
+        const tbody = dom.measurementTableBody;
+        tbody.innerHTML = '';
+
+        if (state.measurementLog.length === 0) {
+          const tr = document.createElement('tr');
+          tr.className = 'empty-table-row';
+          tr.innerHTML = '<td colspan="10">No measurements logged yet. Acquire trials, position the M1 and P2 callipers on the Grand Average VEP, and click "Log Measurement to Table".</td>';
+          tbody.appendChild(tr);
+          dom.btnClearLog.disabled = true;
+          return;
+        }
+
+        dom.btnClearLog.disabled = false;
+        state.measurementLog.forEach((row, idx) => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td class="mono">${idx + 1}</td>
+            <td>${escapeHtml(row.condition)}</td>
+            <td>${escapeHtml(row.stimulus)}</td>
+            <td class="mono">${escapeHtml(row.eye)}</td>
+            <td class="mono">${row.n}</td>
+            <td class="mono">${row.m1Ms} ms / ${fmtSigned(row.m1Uv, 2)} µV</td>
+            <td class="mono">${row.p2Ms} ms / ${fmtSigned(row.p2Uv, 2)} µV</td>
+            <td class="mono">${row.deltaLat >= 0 ? '+' : ''}${row.deltaLat} ms</td>
+            <td class="mono" style="font-weight:700;">${fmtSigned(row.peakToPeak, 2)} µV</td>
+            <td><button type="button" class="row-del-btn" data-id="${row.id}" title="Delete row" aria-label="Delete measurement row">×</button></td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // =========================================================================
+      // 8. INTERACTIVE CALLIPER POINTER HANDLING (MOUSE & TOUCH)
+      // =========================================================================
+
+      function getCanvasPoint(e, canvas) {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: e.clientX - rect.left,
+          y: e.clientY - rect.top,
+          width: rect.width,
+          height: rect.height
+        };
+      }
+
+      function handleAvgPointerDown(e) {
+        const pt = getCanvasPoint(e, dom.avgCanvas);
+        const plotW = pt.width - PLOT_PAD_AVG.left - PLOT_PAD_AVG.right;
+        const xM1 = timeToX(state.m1Ms, PLOT_PAD_AVG, plotW);
+        const xP2 = timeToX(state.p2Ms, PLOT_PAD_AVG, plotW);
+
+        const distM1 = Math.abs(pt.x - xM1);
+        const distP2 = Math.abs(pt.x - xP2);
+
+        // Pick whichever calliper is closer (within 24px snap, or nearest anywhere inside plot)
+        if (distM1 <= 24 || distP2 <= 24) {
+          state.draggingCursor = distM1 <= distP2 ? 'm1' : 'p2';
+        } else if (pt.x >= PLOT_PAD_AVG.left && pt.x <= PLOT_PAD_AVG.left + plotW) {
+          state.draggingCursor = distM1 <= distP2 ? 'm1' : 'p2';
+        } else {
+          return;
+        }
+
+        const newMs = xToTime(pt.x, PLOT_PAD_AVG, plotW);
+        if (state.draggingCursor === 'm1') state.m1Ms = newMs;
+        else state.p2Ms = newMs;
+
+        dom.avgCanvas.setPointerCapture(e.pointerId);
+        dom.avgCanvas.style.cursor = 'ew-resize';
+        updateReadoutsAndPlots();
+      }
+
+      function handleAvgPointerMove(e) {
+        const pt = getCanvasPoint(e, dom.avgCanvas);
+        const plotW = pt.width - PLOT_PAD_AVG.left - PLOT_PAD_AVG.right;
+        const ms = xToTime(pt.x, PLOT_PAD_AVG, plotW);
+
+        if (state.draggingCursor) {
+          if (state.draggingCursor === 'm1') state.m1Ms = ms;
+          else state.p2Ms = ms;
+          updateReadoutsAndPlots();
+          return;
+        }
+
+        // Hover coordinate & cursor affordance
+        if (pt.x >= PLOT_PAD_AVG.left && pt.x <= PLOT_PAD_AVG.left + plotW && pt.y >= 0 && pt.y <= pt.height) {
+          state.hoverMs = ms;
+          const xM1 = timeToX(state.m1Ms, PLOT_PAD_AVG, plotW);
+          const xP2 = timeToX(state.p2Ms, PLOT_PAD_AVG, plotW);
+          const nearHandle = Math.abs(pt.x - xM1) <= 14 || Math.abs(pt.x - xP2) <= 14;
+          dom.avgCanvas.style.cursor = nearHandle ? 'ew-resize' : 'crosshair';
+
+          if (state.acceptedTrials.length > 0) {
+            const v = state.meanWave[ms - T_START];
+            dom.avgHoverReadout.textContent = `Cursor: ${ms} ms, ${fmtSigned(v, 2)} µV`;
+          } else {
+            dom.avgHoverReadout.textContent = `Cursor: ${ms} ms`;
+          }
+          drawAvgCanvas();
+        } else if (state.hoverMs !== null) {
+          state.hoverMs = null;
+          dom.avgHoverReadout.textContent = 'Cursor: —';
+          drawAvgCanvas();
+        }
+      }
+
+      function handleAvgPointerUp(e) {
+        if (!state.draggingCursor) return;
+        state.draggingCursor = null;
+        if (dom.avgCanvas.hasPointerCapture(e.pointerId)) {
+          dom.avgCanvas.releasePointerCapture(e.pointerId);
+        }
+        dom.avgCanvas.style.cursor = 'crosshair';
+      }
+
+      // =========================================================================
+      // 9. ACQUISITION ACTIONS & ANIMATION CONTROLLER
+      // =========================================================================
+
+      function stopAnimation() {
+        if (state.animTimerId !== null) {
+          clearInterval(state.animTimerId);
+          state.animTimerId = null;
+        }
+        state.animRunning = false;
+        dom.btnRun100.textContent = 'Run 100 Trials (Animated)';
+        dom.btnPlus1.disabled = false;
+        dom.btnPlus10.disabled = false;
+        dom.btnInstant100.disabled = false;
+      }
+
+      function setProgressBar(completed, target, label) {
+        const pct = target > 0 ? Math.min(100, Math.round((completed / target) * 100)) : 0;
+        dom.acqProgressText.textContent = label;
+        dom.acqProgressPct.textContent = pct + '%';
+        dom.acqProgressFill.style.width = pct + '%';
+      }
+
+      function resetAcquisition() {
+        stopAnimation();
+        state.acceptedTrials = [];
+        state.sumWave.fill(0);
+        state.sumSqWave.fill(0);
+        state.meanWave.fill(0);
+        state.semWave.fill(0);
+        state.latestTrial = null;
+        state.latestTrialRejected = false;
+        state.latestTrialPeakAbs = 0;
+        state.inspectedTrialIndex = null;
+        state.rejectedCount = 0;
+        state.presentedCount = 0;
+        state.paramsModifiedSinceStart = false;
+        setProgressBar(0, 100, 'Idle — ready to acquire trials');
+        updateReadoutsAndPlots();
+      }
+
+      function runBatchInstant(count) {
+        stopAnimation();
+        for (let k = 0; k < count; k++) {
+          acquireOneTrial(k === count - 1);
+        }
+        setProgressBar(count, count, `Completed +${count} trial${count === 1 ? '' : 's'} (N = ${state.acceptedTrials.length})`);
+        updateReadoutsAndPlots();
+      }
+
+      function toggleRun100Animated() {
+        if (state.animRunning) {
+          stopAnimation();
+          setProgressBar(state.animCompleted, state.animTarget, `Paused at ${state.animCompleted}/${state.animTarget} trials`);
+          return;
+        }
+
+        state.animRunning = true;
+        state.animTarget = 100;
+        state.animCompleted = 0;
+        dom.btnRun100.textContent = 'Stop Acquisition';
+        dom.btnPlus1.disabled = true;
+        dom.btnPlus10.disabled = true;
+        dom.btnInstant100.disabled = true;
+
+        setProgressBar(0, 100, 'Acquiring trials: 0 / 100');
+
+        // 55 ms per trial (~18 trials/sec -> ~5.5 seconds for 100 trials)
+        // Smooth enough to clearly observe the 1/sqrt(N) VEP emergence
+        state.animTimerId = setInterval(() => {
+          acquireOneTrial(true);
+          state.animCompleted += 1;
+          setProgressBar(
+            state.animCompleted,
+            state.animTarget,
+            `Acquiring trials: ${state.animCompleted} / ${state.animTarget}`
+          );
+          updateReadoutsAndPlots();
+
+          if (state.animCompleted >= state.animTarget) {
+            stopAnimation();
+            setProgressBar(100, 100, `Acquisition complete (N = ${state.acceptedTrials.length} accepted)`);
+          }
+        }, 55);
+      }
+
+      // =========================================================================
+      // 10. MATLAB-READY CSV EXPORT
+      // =========================================================================
+
+      function triggerDownload(filename, content) {
+        const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function buildFilenamePrefix() {
+        const mode = state.stimulusMode === 'pattern' ? 'PatternVEP' : 'FlashVEP';
+        return `${mode}_${state.preset}_${state.eye}_N${state.acceptedTrials.length}`;
+      }
+
+      function exportRawTrialsCSV() {
+        const N = state.acceptedTrials.length;
+        if (N === 0) return;
+
+        const headerCols = ['Time_ms'];
+        for (let j = 1; j <= N; j++) {
+          headerCols.push(`Trial_${j}`);
+        }
+        const lines = [headerCols.join(',')];
+
+        for (let i = 0; i < N_SAMPLES; i++) {
+          const row = new Array(N + 1);
+          row[0] = String(T_START + i);
+          for (let j = 0; j < N; j++) {
+            row[j + 1] = state.acceptedTrials[j][i].toFixed(3);
+          }
+          lines.push(row.join(','));
+        }
+
+        triggerDownload(`${buildFilenamePrefix()}_RawTrials.csv`, lines.join('\n') + '\n');
+      }
+
+      function exportGrandAverageCSV() {
+        const N = state.acceptedTrials.length;
+        if (N === 0) return;
+
+        const lines = ['Time_ms,Averaged_VEP_uV,SEM_uV'];
+        for (let i = 0; i < N_SAMPLES; i++) {
+          const t = T_START + i;
+          const avg = state.meanWave[i].toFixed(3);
+          const sem = (N >= 2 ? state.semWave[i] : 0).toFixed(3);
+          lines.push(`${t},${avg},${sem}`);
+        }
+
+        triggerDownload(`${buildFilenamePrefix()}_GrandAverage.csv`, lines.join('\n') + '\n');
+      }
+
+      // =========================================================================
+      // 11. EVENT BINDINGS
+      // =========================================================================
+
+      // Photosensitivity Safe Mode toggle
+      dom.toggleSafeMode.addEventListener('change', () => {
+        if (!dom.toggleSafeMode.checked) {
+          // Intercept attempt to disable Safe Mode — keep ON until confirmed in modal
+          dom.toggleSafeMode.checked = true;
+          dom.photoModal.classList.add('open');
+          dom.btnModalCancel.focus();
+        } else {
+          state.safeMode = true;
+          applySafetyModeUI();
+        }
+      });
+
+      dom.btnModalCancel.addEventListener('click', () => {
+        dom.photoModal.classList.remove('open');
+        state.safeMode = true;
+        applySafetyModeUI();
+      });
+
+      dom.btnModalConfirm.addEventListener('click', () => {
+        dom.photoModal.classList.remove('open');
+        state.safeMode = false;
+        applySafetyModeUI();
+      });
+
+      dom.btnReturnSafeMode.addEventListener('click', () => {
+        state.safeMode = true;
+        applySafetyModeUI();
+      });
+
+      dom.photoModal.addEventListener('click', (e) => {
+        if (e.target === dom.photoModal) {
+          dom.photoModal.classList.remove('open');
+        }
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && dom.photoModal.classList.contains('open')) {
+          dom.photoModal.classList.remove('open');
+        }
+      });
+
+      // Stimulus Mode buttons
+      function setStimulusMode(mode) {
+        if (state.stimulusMode === mode) return;
+        state.stimulusMode = mode;
+        dom.modePattern.classList.toggle('active', mode === 'pattern');
+        dom.modeFlash.classList.toggle('active', mode === 'flash');
+
+        // Enable/disable Check Width slider appropriately
+        const isFlash = mode === 'flash';
+        dom.sliderCheckWidth.disabled = isFlash;
+        dom.checkWidthHint.style.display = isFlash ? 'block' : 'none';
+
+        // Adjust default cursor positions to match primary components (N75/P100 vs N2/P2)
+        if (mode === 'pattern') {
+          state.m1Ms = 75;
+          state.p2Ms = 100;
+        } else {
+          state.m1Ms = 90;
+          state.p2Ms = 120;
+        }
+
+        renderStaticSchematic();
+        renderLiveStimulusCanvas();
+        resetAcquisition();
+      }
+
+      dom.modePattern.addEventListener('click', () => setStimulusMode('pattern'));
+      dom.modeFlash.addEventListener('click', () => setStimulusMode('flash'));
+
+      // Clinical Preset selector
+      dom.selectPreset.addEventListener('change', () => {
+        state.preset = dom.selectPreset.value;
+        dom.presetDescription.textContent = PRESET_INFO[state.preset].desc;
+        resetAcquisition();
+      });
+
+      // Eye Tested buttons
+      function setEye(eye) {
+        if (state.eye === eye) return;
+        state.eye = eye;
+        dom.eyeOS.classList.toggle('active', eye === 'OS');
+        dom.eyeOD.classList.toggle('active', eye === 'OD');
+        renderStaticSchematic();
+        resetAcquisition();
+      }
+
+      dom.eyeOS.addEventListener('click', () => setEye('OS'));
+      dom.eyeOD.addEventListener('click', () => setEye('OD'));
+
+      // Experimental Sliders
+      function onSliderInput() {
+        state.checkWidth = parseFloat(dom.sliderCheckWidth.value);
+        state.contrast = parseInt(dom.sliderContrast.value, 10);
+        state.luminance = parseInt(dom.sliderLuminance.value, 10);
+        state.defocus = parseFloat(dom.sliderDefocus.value);
+
+        dom.valCheckWidth.textContent = `${state.checkWidth.toFixed(2)}°`;
+        dom.valContrast.textContent = `${state.contrast}%`;
+        dom.valLuminance.textContent = `${state.luminance} cd/m²`;
+        dom.valDefocus.textContent = `${state.defocus.toFixed(2)} D`;
+
+        if (state.acceptedTrials.length > 0) {
+          state.paramsModifiedSinceStart = true;
+        }
+        renderStaticSchematic();
+        renderLiveStimulusCanvas();
+        updateReadoutsAndPlots();
+      }
+
+      dom.sliderCheckWidth.addEventListener('input', onSliderInput);
+      dom.sliderContrast.addEventListener('input', onSliderInput);
+      dom.sliderLuminance.addEventListener('input', onSliderInput);
+      dom.sliderDefocus.addEventListener('input', onSliderInput);
+
+      dom.btnResetParams.addEventListener('click', () => {
+        dom.sliderCheckWidth.value = '1.00';
+        dom.sliderContrast.value = '85';
+        dom.sliderLuminance.value = '50';
+        dom.sliderDefocus.value = '0';
+        onSliderInput();
+      });
+
+      dom.btnDriftReset.addEventListener('click', resetAcquisition);
+
+      // Polarity toggle
+      function setPolarity(pol) {
+        state.polarity = pol;
+        dom.polPosUp.classList.toggle('active', pol === 'pos-up');
+        dom.polNegUp.classList.toggle('active', pol === 'neg-up');
+        updateReadoutsAndPlots();
+      }
+
+      dom.polPosUp.addEventListener('click', () => setPolarity('pos-up'));
+      dom.polNegUp.addEventListener('click', () => setPolarity('neg-up'));
+
+      // Processing & Display Toggles
+      dom.toggleArtifactRej.addEventListener('change', () => {
+        state.artifactRejection = dom.toggleArtifactRej.checked;
+        updateReadoutsAndPlots();
+      });
+
+      dom.toggleSEM.addEventListener('change', () => {
+        state.showSEM = dom.toggleSEM.checked;
+        updateReadoutsAndPlots();
+      });
+
+      dom.toggleGroundTruth.addEventListener('change', () => {
+        state.showGroundTruth = dom.toggleGroundTruth.checked;
+        updateReadoutsAndPlots();
+      });
+
+      // Acquisition buttons
+      dom.btnPlus1.addEventListener('click', () => runBatchInstant(1));
+      dom.btnPlus10.addEventListener('click', () => runBatchInstant(10));
+      dom.btnRun100.addEventListener('click', toggleRun100Animated);
+      dom.btnInstant100.addEventListener('click', () => runBatchInstant(100));
+      dom.btnReset.addEventListener('click', resetAcquisition);
+
+      // Calliper canvas pointer listeners
+      dom.avgCanvas.addEventListener('pointerdown', handleAvgPointerDown);
+      dom.avgCanvas.addEventListener('pointermove', handleAvgPointerMove);
+      dom.avgCanvas.addEventListener('pointerup', handleAvgPointerUp);
+      dom.avgCanvas.addEventListener('pointercancel', handleAvgPointerUp);
+      dom.avgCanvas.addEventListener('pointerleave', () => {
+        if (!state.draggingCursor) {
+          state.hoverMs = null;
+          dom.avgHoverReadout.textContent = 'Cursor: —';
+          drawAvgCanvas();
+        }
+      });
+
+      // Measurement logging
+      dom.btnLogMeasurement.addEventListener('click', () => {
+        const N = state.acceptedTrials.length;
+        if (N === 0) return;
+
+        const m1Uv = state.meanWave[state.m1Ms - T_START];
+        const p2Uv = state.meanWave[state.p2Ms - T_START];
+        const presetLabel = PRESET_INFO[state.preset].label;
+        const paramSummary = state.stimulusMode === 'pattern'
+          ? `${presetLabel} (${state.checkWidth.toFixed(2)}°, ${state.contrast}%, ${state.luminance} cd/m², ${state.defocus.toFixed(2)} D)`
+          : `${presetLabel} (${state.contrast}%, ${state.luminance} cd/m², ${state.defocus.toFixed(2)} D)`;
+
+        state.measurementLog.push({
+          id: state.nextLogId++,
+          condition: paramSummary,
+          stimulus: state.stimulusMode === 'pattern' ? 'Pattern Rev.' : 'Flash VEP',
+          eye: state.eye,
+          n: N,
+          m1Ms: state.m1Ms,
+          m1Uv,
+          p2Ms: state.p2Ms,
+          p2Uv,
+          deltaLat: state.p2Ms - state.m1Ms,
+          peakToPeak: p2Uv - m1Uv
+        });
+
+        renderMeasurementTable();
+      });
+
+      dom.measurementTableBody.addEventListener('click', (e) => {
+        const btn = e.target.closest('.row-del-btn');
+        if (!btn) return;
+        const id = parseInt(btn.getAttribute('data-id'), 10);
+        state.measurementLog = state.measurementLog.filter((r) => r.id !== id);
+        renderMeasurementTable();
+      });
+
+      dom.btnClearLog.addEventListener('click', () => {
+        state.measurementLog = [];
+        renderMeasurementTable();
+      });
+
+      // CSV exports
+      dom.btnExportRaw.addEventListener('click', exportRawTrialsCSV);
+      dom.btnExportAvg.addEventListener('click', exportGrandAverageCSV);
+      dom.btnExportRawTop.addEventListener('click', exportRawTrialsCSV);
+      dom.btnExportAvgTop.addEventListener('click', exportGrandAverageCSV);
+
+      // Trial History click-to-inspect handler
+      dom.trialHistoryGrid.addEventListener('click', (e) => {
+        const slot = e.target.closest('.history-slot');
+        if (!slot || slot.disabled) return;
+        const idxAttr = slot.getAttribute('data-trial-index');
+        if (idxAttr === null) return;
+        const idx = parseInt(idxAttr, 10);
+        if (Number.isNaN(idx) || !state.acceptedTrials[idx]) return;
+        // Toggle inspection off if clicking the already-selected trial
+        state.inspectedTrialIndex = state.inspectedTrialIndex === idx ? null : idx;
+        updateReadoutsAndPlots();
+      });
+
+      // Lab Walkthrough Drawer toggle & checklist state
+      function setWalkthroughOpen(isOpen) {
+        dom.labWalkthroughDrawer.hidden = !isOpen;
+        dom.btnWalkthroughToggle.setAttribute('aria-expanded', String(isOpen));
+      }
+
+      function updateWalkthroughProgress() {
+        let completed = 0;
+        const checkedSteps = [];
+        dom.walkthroughCheckboxes.forEach((cb) => {
+          const card = cb.closest('.walkthrough-step');
+          if (cb.checked) {
+            completed += 1;
+            checkedSteps.push(cb.getAttribute('data-step'));
+          }
+          if (card) card.classList.toggle('completed', cb.checked);
+        });
+        const total = dom.walkthroughCheckboxes.length;
+        dom.walkthroughBtnCount.textContent = `${completed}/${total}`;
+        dom.walkthroughProgressText.textContent = `${completed} of ${total} completed`;
+        try {
+          localStorage.setItem('vep_lab_walkthrough_steps', JSON.stringify(checkedSteps));
+        } catch (_) {
+          // Ignore storage restrictions
+        }
+      }
+
+      function restoreWalkthroughChecklist() {
+        try {
+          const saved = JSON.parse(localStorage.getItem('vep_lab_walkthrough_steps') || '[]');
+          if (Array.isArray(saved)) {
+            dom.walkthroughCheckboxes.forEach((cb) => {
+              cb.checked = saved.includes(cb.getAttribute('data-step'));
+            });
+          }
+        } catch (_) {
+          // Ignore storage restrictions
+        }
+        updateWalkthroughProgress();
+      }
+
+      dom.btnWalkthroughToggle.addEventListener('click', () => {
+        const currentlyOpen = !dom.labWalkthroughDrawer.hidden;
+        setWalkthroughOpen(!currentlyOpen);
+      });
+
+      dom.btnWalkthroughClose.addEventListener('click', () => setWalkthroughOpen(false));
+
+      dom.btnWalkthroughReset.addEventListener('click', () => {
+        dom.walkthroughCheckboxes.forEach((cb) => { cb.checked = false; });
+        updateWalkthroughProgress();
+      });
+
+      dom.walkthroughCheckboxes.forEach((cb) => {
+        cb.addEventListener('change', updateWalkthroughProgress);
+      });
+
+      // Responsive high-DPI redraw on resize
+      const ro = new ResizeObserver(() => {
+        drawRawCanvas();
+        drawTrialHistory();
+        drawAvgCanvas();
+        renderLiveStimulusCanvas();
+      });
+      ro.observe(dom.rawCanvas);
+      ro.observe(dom.trialHistoryGrid);
+      ro.observe(dom.avgCanvas);
+      ro.observe(dom.liveStimCanvas);
+
+      // =========================================================================
+      // 12. INITIALIZATION
+      // =========================================================================
+      restoreWalkthroughChecklist();
+      applySafetyModeUI();
+      renderMeasurementTable();
+      updateReadoutsAndPlots();
+    })();
+  </script>
+</body>
+</html>
