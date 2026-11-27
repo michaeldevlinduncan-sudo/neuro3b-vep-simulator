@@ -109,189 +109,61 @@
       flex-shrink: 0;
     }
 
-    .walkthrough-chevron {
-      transition: transform 0.16s ease;
-    }
-
-    .btn-walkthrough[aria-expanded="true"] {
+    .btn-guide-toggle[aria-expanded="true"] {
       border-color: var(--accent-cobalt);
       background: var(--accent-cobalt-soft);
       color: var(--accent-cobalt);
     }
 
-    .btn-walkthrough[aria-expanded="true"] .walkthrough-chevron {
-      transform: rotate(180deg);
-    }
-
-    .walkthrough-count {
+    .guide-stage-tag {
       font-family: var(--font-mono);
       font-variant-numeric: tabular-nums;
       font-size: 11.5px;
       color: var(--ink-muted);
     }
 
-    .btn-walkthrough[aria-expanded="true"] .walkthrough-count {
+    .btn-guide-toggle[aria-expanded="true"] .guide-stage-tag {
       color: var(--accent-cobalt);
     }
 
-    /* Collapsible Lab Walkthrough Drawer */
-    .walkthrough-drawer {
-      background: var(--bg-surface);
-      border-bottom: 1px solid var(--border-hairline);
-    }
-
-    .walkthrough-drawer[hidden] {
-      display: none;
-    }
-
-    .walkthrough-inner {
-      max-width: 1480px;
-      margin: 0 auto;
-      padding: 16px 24px 18px;
-    }
-
-    @media (max-width: 1080px) {
-      .walkthrough-inner {
-        padding: 14px 16px 16px;
-      }
-    }
-
-    .walkthrough-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
-      margin-bottom: 12px;
-    }
-
-    .walkthrough-title-group {
-      display: flex;
-      align-items: baseline;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .walkthrough-title {
-      margin: 0;
-      font-size: 13.5px;
-      font-weight: 700;
-      color: var(--ink-primary);
-    }
-
-    .walkthrough-subtitle {
-      font-size: 12px;
-      color: var(--ink-muted);
-    }
-
-    .walkthrough-controls {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .walkthrough-progress {
-      font-family: var(--font-mono);
-      font-variant-numeric: tabular-nums;
-      font-size: 12px;
-      color: var(--ink-secondary);
-      font-weight: 600;
-    }
-
-    .walkthrough-steps {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 12px;
-    }
-
-    @media (max-width: 1180px) {
-      .walkthrough-steps {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-    }
-
-    @media (max-width: 640px) {
-      .walkthrough-steps {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .walkthrough-step {
-      display: flex;
-      align-items: flex-start;
-      gap: 9px;
-      padding: 11px 12px;
-      border: 1px solid var(--border-hairline);
-      border-radius: var(--radius-sm);
-      background: var(--bg-subtle);
-      cursor: pointer;
-      transition: border-color 0.14s ease, background-color 0.14s ease;
-    }
-
-    .walkthrough-step:hover {
-      border-color: var(--border-strong);
-      background: #FFFFFF;
-    }
-
-    .walkthrough-step.completed {
-      background: #F8FAFC;
-      border-color: #CBD5E1;
-    }
-
-    .walkthrough-step input[type="checkbox"] {
-      margin: 2px 0 0;
-      width: 15px;
-      height: 15px;
-      accent-color: var(--accent-cobalt);
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .walkthrough-step-body {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      min-width: 0;
-    }
-
-    .walkthrough-step-title {
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--ink-primary);
-      line-height: 1.3;
-    }
-
-    .walkthrough-step.completed .walkthrough-step-title {
-      text-decoration: line-through;
-      color: var(--ink-muted);
-    }
-
-    .walkthrough-step-desc {
-      font-size: 12px;
-      color: var(--ink-secondary);
-      line-height: 1.42;
-    }
-
-    .walkthrough-step.completed .walkthrough-step-desc {
-      color: var(--ink-muted);
-    }
-
-    /* Main 2-Column Workspace */
+    /* Main Responsive Workspace (2-Col or 3-Col with Guided Lab open) */
     .workspace {
-      max-width: 1480px;
+      max-width: 1520px;
       margin: 0 auto;
       padding: 18px 24px 32px;
       display: grid;
-      grid-template-columns: 376px minmax(0, 1fr);
-      gap: 20px;
+      grid-template-columns: 368px minmax(0, 1fr);
+      gap: 18px;
       align-items: start;
     }
 
-    @media (max-width: 1080px) {
-      .workspace {
+    .workspace.with-guide {
+      max-width: 1840px;
+      grid-template-columns: 356px 344px minmax(0, 1fr);
+    }
+
+    @media (max-width: 1480px) {
+      .workspace.with-guide {
+        grid-template-columns: 332px 328px minmax(0, 1fr);
+        padding: 16px 16px 28px;
+        gap: 14px;
+      }
+    }
+
+    @media (max-width: 1260px) {
+      .workspace.with-guide {
+        grid-template-columns: 360px minmax(0, 1fr);
+      }
+      .workspace.with-guide .guided-panel {
+        grid-column: 1 / -1;
+        position: static;
+        max-height: none;
+      }
+    }
+
+    @media (max-width: 1040px) {
+      .workspace,
+      .workspace.with-guide {
         grid-template-columns: 1fr;
         padding: 14px 16px 28px;
       }
@@ -300,6 +172,447 @@
       }
       .topbar-meta {
         display: none;
+      }
+    }
+
+    /* Guided Lab Capstone Panel */
+    .guided-panel {
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 14px;
+      max-height: calc(100vh - 28px);
+      overflow: hidden;
+    }
+
+    .guided-panel[hidden] {
+      display: none;
+    }
+
+    .guided-header {
+      padding: 14px 16px 12px;
+      border-bottom: 1px solid var(--border-hairline);
+      background: var(--bg-subtle);
+      flex-shrink: 0;
+    }
+
+    .guided-header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .guided-heading {
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .guided-meta {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stage-progress-track {
+      width: 100%;
+      height: 5px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .stage-progress-fill {
+      height: 100%;
+      width: 16.67%;
+      background: var(--accent-cobalt);
+      transition: width 0.2s ease;
+    }
+
+    .stage-stepper {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 4px;
+    }
+
+    .stage-step-btn {
+      border: 1px solid var(--border-hairline);
+      background: #FFFFFF;
+      color: var(--ink-secondary);
+      border-radius: 5px;
+      padding: 6px 4px;
+      font-size: 11.5px;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      cursor: pointer;
+      transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+      white-space: nowrap;
+    }
+
+    .stage-step-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--ink-primary);
+    }
+
+    .stage-step-btn.active {
+      background: var(--accent-cobalt);
+      border-color: var(--accent-cobalt);
+      color: #FFFFFF;
+    }
+
+    .stage-step-btn.answered {
+      border-color: #A7F3D0;
+      background: var(--signal-p2-soft);
+      color: #065F46;
+    }
+
+    .stage-step-btn.active.answered {
+      background: var(--accent-cobalt);
+      border-color: var(--accent-cobalt);
+      color: #FFFFFF;
+    }
+
+    .guided-body {
+      padding: 16px;
+      overflow-y: auto;
+      flex: 1 1 auto;
+    }
+
+    .stage-pane {
+      display: none;
+    }
+
+    .stage-pane.active {
+      display: block;
+    }
+
+    .stage-kicker {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--accent-cobalt);
+      margin-bottom: 4px;
+      font-family: var(--font-mono);
+    }
+
+    .stage-title {
+      margin: 0 0 10px;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      line-height: 1.3;
+    }
+
+    .stage-prose {
+      margin: 0 0 12px;
+      font-size: 13px;
+      color: var(--ink-secondary);
+      line-height: 1.52;
+    }
+
+    .stage-prose strong {
+      color: var(--ink-primary);
+    }
+
+    .pathway-chain {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 12px;
+      margin: 0 0 12px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .pathway-arrow {
+      color: var(--accent-cobalt);
+      font-family: var(--font-mono);
+      font-weight: 700;
+    }
+
+    .task-box {
+      padding: 12px 13px;
+      margin: 12px 0 14px;
+      background: #F8FAFC;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+    }
+
+    .task-box-title {
+      margin: 0 0 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .task-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      line-height: 1.5;
+    }
+
+    .task-list li {
+      margin-bottom: 6px;
+    }
+
+    .task-list li:last-child {
+      margin-bottom: 0;
+    }
+
+    .task-list strong {
+      color: var(--ink-primary);
+    }
+
+    /* Knowledge Checkpoint Card */
+    .checkpoint-card {
+      margin-top: 14px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: #FFFFFF;
+      overflow: hidden;
+    }
+
+    .checkpoint-summary {
+      width: 100%;
+      border: none;
+      background: var(--bg-subtle);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      text-align: left;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .checkpoint-summary:hover {
+      background: var(--bg-muted);
+    }
+
+    .checkpoint-status {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .checkpoint-status.saved {
+      color: var(--signal-p2);
+    }
+
+    .checkpoint-body {
+      padding: 12px;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .checkpoint-body[hidden] {
+      display: none;
+    }
+
+    .checkpoint-question {
+      margin: 0 0 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      line-height: 1.45;
+    }
+
+    .checkpoint-input {
+      width: 100%;
+      min-height: 74px;
+      resize: vertical;
+      padding: 8px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 5px;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--ink-primary);
+      background: #FFFFFF;
+    }
+
+    .checkpoint-input:focus {
+      outline: 2px solid var(--accent-cobalt);
+      outline-offset: 1px;
+      border-color: var(--accent-cobalt);
+    }
+
+    .checkpoint-actions {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .model-answer {
+      margin-top: 10px;
+      padding: 10px 11px;
+      background: #EFF6FF;
+      border: 1px solid #BFDBFE;
+      border-radius: 5px;
+      font-size: 12px;
+      color: #1E3A8A;
+      line-height: 1.5;
+    }
+
+    .model-answer[hidden] {
+      display: none;
+    }
+
+    .model-answer-title {
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: #1E40AF;
+    }
+
+    .guided-footer {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border-hairline);
+      background: var(--bg-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Stage Toolbar above Oscilloscopes (Epoch Window & Spectrum Toggle) */
+    .stage-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 8px 14px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+    }
+
+    .stage-toolbar-epoch {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stage-toolbar-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    .segmented-compact {
+      display: inline-grid;
+      grid-template-columns: auto auto;
+      width: auto;
+    }
+
+    .segmented-compact button {
+      padding: 5px 11px;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .btn-spectrum-toggle[aria-pressed="true"] {
+      border-color: var(--accent-cobalt);
+      background: var(--accent-cobalt-soft);
+      color: var(--accent-cobalt);
+    }
+
+    /* FFT Spectrum Plot Card */
+    .spectrum-card[hidden] {
+      display: none;
+    }
+
+    .canvas-fft {
+      height: 170px;
+      width: 100%;
+      display: block;
+    }
+
+    .spectrum-annotation {
+      padding: 10px 16px;
+      border-top: 1px solid var(--border-hairline);
+      background: var(--bg-subtle);
+      font-size: 12px;
+      color: var(--ink-secondary);
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    /* Lab Summary Modal */
+    .modal-dialog-wide {
+      max-width: 720px;
+    }
+
+    .summary-preview {
+      width: 100%;
+      min-height: 280px;
+      max-height: 420px;
+      resize: vertical;
+      padding: 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      color: var(--ink-primary);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.5;
+      white-space: pre;
+      overflow: auto;
+      margin-bottom: 14px;
+    }
+
+    .copy-feedback {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--signal-p2);
+      margin-right: auto;
+    }
+
+    @media print {
+      body > *:not(#summaryModal) {
+        display: none !important;
+      }
+      #summaryModal {
+        position: static !important;
+        display: block !important;
+        background: #FFFFFF !important;
+        padding: 0 !important;
+      }
+      #summaryModal .modal-dialog {
+        box-shadow: none !important;
+        border: none !important;
+        max-width: none !important;
+        padding: 0 !important;
+      }
+      #summaryModal .modal-actions {
+        display: none !important;
+      }
+      #summaryModal .summary-preview {
+        border: none !important;
+        background: #FFFFFF !important;
+        max-height: none !important;
+        height: auto !important;
+        overflow: visible !important;
+        white-space: pre-wrap !important;
       }
     }
 
@@ -1196,15 +1509,12 @@
   <header class="topbar">
     <div class="topbar-brand">
       <h1 class="topbar-title">Visual Evoked Potential (VEP) &amp; Signal Averaging Simulator</h1>
-      <span class="topbar-meta">Oz–Fz Electrophysiology · 1000 Hz · −50 to +300 ms</span>
+      <span id="topbarEpochMeta" class="topbar-meta">Oz–Fz Electrophysiology · 1000 Hz · −50 to +300 ms</span>
     </div>
     <div class="topbar-actions">
-      <button type="button" id="btnWalkthroughToggle" class="btn btn-sm btn-walkthrough" aria-expanded="false" aria-controls="labWalkthroughDrawer">
-        <span>Lab Walkthrough</span>
-        <span id="walkthroughBtnCount" class="walkthrough-count">0/5</span>
-        <svg class="walkthrough-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <polyline points="6 9 12 15 18 9"></polyline>
-        </svg>
+      <button type="button" id="btnGuidedLabToggle" class="btn btn-sm btn-guide-toggle" aria-expanded="true" aria-controls="guidedLabPanel">
+        <span>Guided Lab</span>
+        <span id="guidedLabHeaderStage" class="guide-stage-tag">Stage 1/6</span>
       </button>
       <button type="button" id="btnExportRawTop" class="btn btn-sm" disabled title="Export accepted raw trials matrix for MATLAB">
         Export Raw Trials (.csv)
@@ -1215,72 +1525,265 @@
     </div>
   </header>
 
-  <section id="labWalkthroughDrawer" class="walkthrough-drawer" aria-label="Laboratory Walkthrough Checklist" hidden>
-    <div class="walkthrough-inner">
-      <div class="walkthrough-head">
-        <div class="walkthrough-title-group">
-          <h2 class="walkthrough-title">Lab Walkthrough Checklist</h2>
-          <span class="walkthrough-subtitle">Use these steps to explore the controls and collect measurements for your lab report.</span>
+  <main id="workspaceMain" class="workspace with-guide">
+    <!-- Column 1: Expanded Guided Lab Teaching Module -->
+    <aside id="guidedLabPanel" class="panel guided-panel" aria-label="Guided Lab Workspace">
+      <div class="guided-header">
+        <div class="guided-header-top">
+          <div>
+            <h2 class="guided-heading">Guided Lab Capstone</h2>
+            <div id="guidedProgressMeta" class="guided-meta">Stage 1 of 6 · 0/5 checkpoints drafted</div>
+          </div>
+          <button type="button" id="btnGuidedCollapse" class="btn btn-sm" style="min-height:28px; padding:4px 9px; font-size:11.5px;">Hide</button>
         </div>
-        <div class="walkthrough-controls">
-          <span id="walkthroughProgressText" class="walkthrough-progress">0 of 5 completed</span>
-          <button type="button" id="btnWalkthroughReset" class="btn btn-sm">Reset Checklist</button>
-          <button type="button" id="btnWalkthroughClose" class="btn btn-sm">Collapse</button>
+
+        <div class="stage-progress-track" aria-hidden="true">
+          <div id="stageProgressFill" class="stage-progress-fill"></div>
+        </div>
+
+        <div class="stage-stepper" role="tablist" aria-label="Lab Stages">
+          <button type="button" class="stage-step-btn active" role="tab" aria-selected="true" data-stage="1" title="Stage 1: From EEG to VEP">1</button>
+          <button type="button" class="stage-step-btn" role="tab" aria-selected="false" data-stage="2" title="Stage 2: Flash VEP &amp; Averaging">2</button>
+          <button type="button" class="stage-step-btn" role="tab" aria-selected="false" data-stage="3" title="Stage 3: Pattern Reversal VEP">3</button>
+          <button type="button" class="stage-step-btn" role="tab" aria-selected="false" data-stage="4" title="Stage 4: Variability &amp; Human Error">4</button>
+          <button type="button" class="stage-step-btn" role="tab" aria-selected="false" data-stage="5" title="Stage 5: Clinical Detective">5</button>
+          <button type="button" class="stage-step-btn" role="tab" aria-selected="false" data-stage="6" title="Stage 6 (Optional): Beyond 300 ms — Sensory VEPs vs. Cognitive ERPs">6</button>
         </div>
       </div>
 
-      <ol class="walkthrough-steps">
-        <li>
-          <label class="walkthrough-step" for="stepCheck1">
-            <input type="checkbox" id="stepCheck1" data-step="1" />
-            <span class="walkthrough-step-body">
-              <span class="walkthrough-step-title">1. Waveform ID</span>
-              <span class="walkthrough-step-desc">Click <strong>+1 Trial</strong> several times and inspect the Raw EEG plot and Trial History sparks. Note peak voltages against the ±50 µV threshold, then test toggling <strong>Artifact Rejection</strong> off and on.</span>
-            </span>
-          </label>
-        </li>
-        <li>
-          <label class="walkthrough-step" for="stepCheck2">
-            <input type="checkbox" id="stepCheck2" data-step="2" />
-            <span class="walkthrough-step-body">
-              <span class="walkthrough-step-title">2. Flash Averaging &amp; Peaks I–VI</span>
-              <span class="walkthrough-step-desc">Switch Stimulus Mode to <strong>Flash VEP</strong> and click <strong>Run 100 Trials (Animated)</strong>. Watch 1/√N noise reduction and SNR update, then drag <strong>M1</strong>/<strong>P2</strong> across Peaks I–VI and log key readings.</span>
-            </span>
-          </label>
-        </li>
-        <li>
-          <label class="walkthrough-step" for="stepCheck3">
-            <input type="checkbox" id="stepCheck3" data-step="3" />
-            <span class="walkthrough-step-body">
-              <span class="walkthrough-step-title">3. Pattern Reversal N75–P100–N135</span>
-              <span class="walkthrough-step-desc">Select <strong>Pattern Reversal</strong> with default Healthy Control settings and acquire 100 trials. Position <strong>M1</strong> on N75 and <strong>P2</strong> on P100, log your measurement, and inspect <strong>N135/N145</strong> and display polarity.</span>
-            </span>
-          </label>
-        </li>
-        <li>
-          <label class="walkthrough-step" for="stepCheck4">
-            <input type="checkbox" id="stepCheck4" data-step="4" />
-            <span class="walkthrough-step-body">
-              <span class="walkthrough-step-title">4. Testing Human Error via Sliders</span>
-              <span class="walkthrough-step-desc">Click <strong>Reset</strong> between runs and vary <strong>Refractive Defocus</strong>, <strong>Michelson Contrast</strong>, <strong>Luminance</strong>, and <strong>Check Width</strong> one at a time. Log each result and compare defocus in Pattern vs. Flash mode.</span>
-            </span>
-          </label>
-        </li>
-        <li>
-          <label class="walkthrough-step" for="stepCheck5">
-            <input type="checkbox" id="stepCheck5" data-step="5" />
-            <span class="walkthrough-step-body">
-              <span class="walkthrough-step-title">5. Clinical MS Left-vs-Right Eye Check</span>
-              <span class="walkthrough-step-desc">Choose <strong>Unilateral Optic Neuritis / MS (Left Eye)</strong>, acquire 100 Pattern Reversal trials for <strong>OD</strong> and log M1/P2, then switch to <strong>OS</strong> and repeat. Compare against <strong>Compressive Lesion</strong>.</span>
-            </span>
-          </label>
-        </li>
-      </ol>
-    </div>
-  </section>
+      <div class="guided-body">
+        <!-- STAGE 1 -->
+        <section class="stage-pane active" data-stage-pane="1" aria-label="Stage 1">
+          <div class="stage-kicker">Stage 1 of 6 · Background &amp; Big Picture</div>
+          <h3 class="stage-title">From Spontaneous EEG to Visual Evoked Potentials</h3>
 
-  <main class="workspace">
-    <!-- Left Column: Controls -->
+          <div class="pathway-chain" aria-label="Visual pathway sequence">
+            <span>Retina</span>
+            <span class="pathway-arrow">→</span>
+            <span>Optic Nerve</span>
+            <span class="pathway-arrow">→</span>
+            <span>Optic Chiasm</span>
+            <span class="pathway-arrow">→</span>
+            <span>Occipital Cortex (V1, Oz)</span>
+          </div>
+
+          <p class="stage-prose">
+            Earlier in this course, you recorded <strong>ongoing spontaneous EEG</strong> (such as 8–12 Hz occipital alpha and beta rhythms) and analysed its power in the <strong>frequency domain</strong>. A Visual Evoked Potential (VEP) is fundamentally different: it is a tiny (<strong>~10 µV</strong>), <strong>time-locked</strong> cortical response triggered at exact stimulus onset (<em>t = 0 ms</em>), completely buried inside that same ~50 µV background EEG.
+          </p>
+          <p class="stage-prose">
+            Because a single occipital recording reflects the entire visual pathway from photoreceptors to primary visual cortex (V1), VEPs are a cornerstone clinical tool. In <strong>Multiple Sclerosis (MS)</strong> and optic neuritis, demyelination along the optic nerve slows saltatory conduction velocity and prolongs VEP peak latency, while compressive lesions reduce functional axonal fibers and diminish amplitude.
+          </p>
+
+          <div class="task-box">
+            <h4 class="task-box-title">Orientation Task</h4>
+            <ol class="task-list">
+              <li>Confirm <strong>Photosensitivity-Safe Mode</strong> is ON (static pathway schematic with zero flashing).</li>
+              <li>Click <strong>+1 Trial</strong> two or three times and observe the top <strong>Latest Single Trial (Raw EEG)</strong> trace and <strong>Trial History</strong> sparks. Notice that the ~10 µV VEP is invisible inside the large spontaneous alpha waves.</li>
+              <li>Click <strong>Reset</strong>, then continue to <strong>Stage 2</strong> to extract the signal using time-locked averaging.</li>
+            </ol>
+          </div>
+        </section>
+
+        <!-- STAGE 2 -->
+        <section class="stage-pane" data-stage-pane="2" aria-label="Stage 2">
+          <div class="stage-kicker">Stage 2 of 6 · Signal Averaging</div>
+          <h3 class="stage-title">Extracting Signal from Noise (Flash VEP)</h3>
+
+          <p class="stage-prose">
+            <strong>Flash VEPs</strong> use brief whole-field light flashes rather than sharp patterns. Clinically, Flash VEPs are essential when testing <strong>infants, sedated or uncooperative patients</strong>, severe cataracts/corneal opacities, or whenever a patient cannot maintain steady fixation for Pattern Reversal.
+          </p>
+
+          <div class="task-box">
+            <h4 class="task-box-title">Guided Interactive Task</h4>
+            <ol class="task-list">
+              <li>Switch Stimulus Mode to <strong>Flash VEP</strong> (keep <strong>Healthy Control</strong> and <strong>Left Eye OS</strong>).</li>
+              <li>Click <strong>+1 Trial</strong>, then <strong>+10 Trials</strong>, then <strong>Run 100 Trials (Animated)</strong>. Watch the <strong>Noise Reduction (1/√N)</strong> metric and <strong>Estimated SNR</strong> improve as random-phase alpha waves cancel out.</li>
+              <li>Optional: toggle <strong>Show Spectrum (FFT) Comparison</strong> above the plots to watch the 10 Hz alpha peak collapse in the frequency domain as <em>N</em> grows.</li>
+              <li>Drag <strong>Marker (M1)</strong> across the main deflections (<strong>Peaks I–VI</strong>: N1, P1, N2, P2, N3, P3) and log representative latency/amplitude readings with <strong>Log Measurement to Table</strong>.</li>
+            </ol>
+          </div>
+
+          <div class="checkpoint-card" data-checkpoint="2">
+            <button type="button" class="checkpoint-summary" aria-expanded="true">
+              <span>Check Your Understanding (Stage 2)</span>
+              <span class="checkpoint-status" data-cp-status="2">Not answered</span>
+            </button>
+            <div class="checkpoint-body">
+              <p class="checkpoint-question">Why does a single raw EEG trial fail to show the VEP, and what causes variation between volunteers in Flash VEPs?</p>
+              <textarea class="checkpoint-input" data-cp-input="2" placeholder="Write your explanation before revealing the model answer..."></textarea>
+              <div class="checkpoint-actions">
+                <button type="button" class="btn btn-sm" data-cp-reveal="2" aria-expanded="false">Reveal Model Explanation</button>
+              </div>
+              <div class="model-answer" data-cp-model="2" hidden>
+                <div class="model-answer-title">Model Explanation</div>
+                A single raw EEG epoch is dominated by ~15–25 µV spontaneous occipital alpha oscillations (8–12 Hz) plus 1/f pink and EMG noise, burying the ~5–10 µV evoked VEP (SNR &lt; 1). Averaging <em>N</em> time-locked epochs cancels random-phase background EEG by 1/√N while preserving the phase-locked VEP. Flash VEPs show wider inter-subject variability because diffuse luminance flashes recruit multiple parallel retinocortical generators with variable cortical folding, pupil diameter, and synaptic latency jitter across Peaks I–VI.
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- STAGE 3 -->
+        <section class="stage-pane" data-stage-pane="3" aria-label="Stage 3">
+          <div class="stage-kicker">Stage 3 of 6 · Clinical Gold Standard</div>
+          <h3 class="stage-title">Pattern Reversal VEP (N75–P100–N135)</h3>
+
+          <p class="stage-prose">
+            <strong>Pattern Reversal</strong> alternates black and white checks while holding <strong>mean luminance constant</strong> (standard clinical protocol: &gt;50% Michelson contrast, ~1 m viewing distance, steady central fixation). This isolates contrast-sensitive foveal edge detectors in V1 and yields a crisp triphasic waveform: <strong>N75</strong>, <strong>P100</strong>, and <strong>N135/N145</strong>.
+          </p>
+
+          <div class="task-box">
+            <h4 class="task-box-title">Guided Interactive Task</h4>
+            <ol class="task-list">
+              <li>Switch Stimulus Mode to <strong>Pattern Reversal</strong> (Healthy Control; verify Defaults: 1.00° check, 85% contrast, 50 cd/m², 0.00 D).</li>
+              <li>Click <strong>Run 100 Trials (Animated)</strong> or <strong>Instant 100 Trials</strong>.</li>
+              <li>Drag <strong>Marker (M1)</strong> to the initial negative trough (<strong>N75</strong>) and <strong>Point (P2)</strong> to the major positive peak (<strong>P100</strong>). Also check the latency of the following negative trough (<strong>N135/N145</strong>).</li>
+              <li>Read the <strong>N75–P100 Peak-to-Peak Amplitude (V_P2 − V_M1)</strong> and click <strong>Log Measurement to Table</strong>.</li>
+            </ol>
+          </div>
+
+          <div class="checkpoint-card" data-checkpoint="3">
+            <button type="button" class="checkpoint-summary" aria-expanded="true">
+              <span>Check Your Understanding (Stage 3)</span>
+              <span class="checkpoint-status" data-cp-status="3">Not answered</span>
+            </button>
+            <div class="checkpoint-body">
+              <p class="checkpoint-question">How does Pattern Reversal compare to Flash VEP, and why is it less variable between individuals?</p>
+              <textarea class="checkpoint-input" data-cp-input="3" placeholder="Write your explanation before revealing the model answer..."></textarea>
+              <div class="checkpoint-actions">
+                <button type="button" class="btn btn-sm" data-cp-reveal="3" aria-expanded="false">Reveal Model Explanation</button>
+              </div>
+              <div class="model-answer" data-cp-model="3" hidden>
+                <div class="model-answer-title">Model Explanation</div>
+                Pattern Reversal produces a cleaner, reproducible triphasic waveform (N75–P100–N135) with far tighter normal P100 latency bounds (~100 ms) than multi-peak Flash VEPs. Because reversing checks hold mean luminance constant, luminance-adaptation artifacts are eliminated and the cortical response is dominated by synchronized foveal contrast-sensitive pathways, minimizing inter-individual variability and making P100 delays highly sensitive to pathology.
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- STAGE 4 -->
+        <section class="stage-pane" data-stage-pane="4" aria-label="Stage 4">
+          <div class="stage-kicker">Stage 4 of 6 · Experimental Control</div>
+          <h3 class="stage-title">Testing Variability &amp; Human Error</h3>
+
+          <p class="stage-prose">
+            In real EEG labs, technical and volunteer errors can mimic neurological disease if uncontrolled (uncorrected glasses, poor fixation, dim monitors, or unrejected eye blinks). Systematically introduce each error below and record its effect.
+          </p>
+
+          <div class="task-box">
+            <h4 class="task-box-title">Guided Interactive Experiment</h4>
+            <ol class="task-list">
+              <li><strong>(a) Refractive Defocus / Poor Fixation:</strong> Set Defocus to <strong>3.00 D</strong> in <strong>Pattern Reversal</strong>, click <strong>Reset</strong>, acquire 100 trials, and log N75/P100. Next, switch to <strong>Flash VEP</strong> at <strong>3.00 D</strong>, run 100 trials, and compare.</li>
+              <li><strong>(b) Low Contrast:</strong> Return to Pattern Reversal with Defocus at <strong>0.00 D</strong>, lower <strong>Michelson Contrast</strong> below <strong>50%</strong> (e.g., 25%), click <strong>Reset</strong>, run 100 trials, and log latency &amp; amplitude.</li>
+              <li><strong>(c) Blink Artifacts at Low N:</strong> Click <strong>Defaults</strong>, turn <strong>Artifact Rejection (±50 µV)</strong> <strong>OFF</strong>, click <strong>Reset</strong>, and acquire <strong>+10 Trials</strong> (repeat if no blink appears). Observe how a single large blink corrupts the Grand Average and ±1 SEM band.</li>
+            </ol>
+          </div>
+
+          <div class="checkpoint-card" data-checkpoint="4">
+            <button type="button" class="checkpoint-summary" aria-expanded="true">
+              <span>Check Your Understanding (Stage 4)</span>
+              <span class="checkpoint-status" data-cp-status="4">Not answered</span>
+            </button>
+            <div class="checkpoint-body">
+              <p class="checkpoint-question">Which experimental/human errors most strongly affect Pattern Reversal P100 amplitude vs. latency?</p>
+              <textarea class="checkpoint-input" data-cp-input="4" placeholder="Write your explanation before revealing the model answer..."></textarea>
+              <div class="checkpoint-actions">
+                <button type="button" class="btn btn-sm" data-cp-reveal="4" aria-expanded="false">Reveal Model Explanation</button>
+              </div>
+              <div class="model-answer" data-cp-model="4" hidden>
+                <div class="model-answer-title">Model Explanation</div>
+                Refractive defocus / poor fixation (especially with smaller foveal checks) and dropping Michelson contrast below 50% sharply reduce Pattern Reversal P100 amplitude and also prolong latency because high-spatial-frequency check edges are degraded—whereas Flash VEP is largely unaffected by defocus. Reduced mean luminance primarily prolongs P100 latency (~10–15 ms per log unit) due to slower retinal phototransduction, while turning off artifact rejection at low <em>N</em> lets a single &gt;50 µV blink severely distort waveform amplitude and baseline stability.
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- STAGE 5 -->
+        <section class="stage-pane" data-stage-pane="5" aria-label="Stage 5">
+          <div class="stage-kicker">Stage 5 of 6 · Clinical Detective</div>
+          <h3 class="stage-title">Differential Diagnosis: MS vs. Compressive Lesion</h3>
+
+          <p class="stage-prose">
+            Monocular VEP testing compares <strong>Right Eye (OD)</strong> against <strong>Left Eye (OS)</strong> within the same patient so each person serves as their own internal control. Use inter-ocular latency and amplitude differences to separate demyelination from axonal compression.
+          </p>
+
+          <div class="task-box">
+            <h4 class="task-box-title">Diagnostic Challenge</h4>
+            <ol class="task-list">
+              <li>Ensure <strong>Pattern Reversal</strong>, <strong>Defaults</strong>, and <strong>Artifact Rejection ON</strong>.</li>
+              <li>Select <strong>Unilateral Optic Neuritis / MS (Left Eye)</strong>. Acquire 100 trials for <strong>Right Eye (OD)</strong>, position M1/P2 on N75/P100, and log. Switch to <strong>Left Eye (OS)</strong>, acquire 100 trials, re-align M1/P2, and log.</li>
+              <li>Select <strong>Compressive Lesion (Left Eye)</strong> and repeat 100 trials for <strong>OD</strong> then <strong>OS</strong>, logging both.</li>
+              <li>Compare your 4 logged rows in the Student Measurement Log, complete the checkpoint below, then continue to the optional <strong>Stage 6</strong> ERP extension or export your <strong>Lab Summary</strong>.</li>
+            </ol>
+          </div>
+
+          <div class="checkpoint-card" data-checkpoint="5">
+            <button type="button" class="checkpoint-summary" aria-expanded="true">
+              <span>Check Your Understanding (Stage 5)</span>
+              <span class="checkpoint-status" data-cp-status="5">Not answered</span>
+            </button>
+            <div class="checkpoint-body">
+              <p class="checkpoint-question">How does demyelination (MS) differ from a compressive lesion on a monocular VEP trace?</p>
+              <textarea class="checkpoint-input" data-cp-input="5" placeholder="Write your explanation before revealing the model answer..."></textarea>
+              <div class="checkpoint-actions">
+                <button type="button" class="btn btn-sm" data-cp-reveal="5" aria-expanded="false">Reveal Model Explanation</button>
+              </div>
+              <div class="model-answer" data-cp-model="5" hidden>
+                <div class="model-answer-title">Model Explanation</div>
+                In unilateral Optic Neuritis / MS, demyelination slows saltatory conduction along preserved optic nerve axons, producing a pronounced monocular P100 latency delay in the affected eye (OS ≈ 138 ms vs. OD ≈ 100 ms, +38 ms shift) while amplitude remains largely preserved (~85%). In a compressive lesion, physical pressure causes conduction block and axonal loss, yielding severely attenuated P100 amplitude (~40% of normal) with only a mild latency prolongation (+12 ms).
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- STAGE 6 (OPTIONAL EXTENSION) -->
+        <section class="stage-pane" data-stage-pane="6" aria-label="Stage 6">
+          <div class="stage-kicker">Stage 6 of 6 · Optional Extension</div>
+          <h3 class="stage-title">Beyond 300 ms: Sensory VEPs vs. Cognitive ERPs</h3>
+
+          <p class="stage-prose">
+            Standard clinical VEP windows end at <strong>+300 ms</strong> because early primary visual processing in V1 finishes within ~200–250 ms. Extending the epoch to <strong>+600 ms</strong> reveals both late post-flash cortical oscillations and higher-order <strong>cognitive Event-Related Potentials (ERPs)</strong> such as the <strong>P300</strong> during an active visual oddball task.
+          </p>
+
+          <div class="task-box">
+            <h4 class="task-box-title">Extended Epoch &amp; Oddball Task</h4>
+            <ol class="task-list">
+              <li>Keep <strong>Task Mode</strong> on <strong>Passive Viewing</strong> (Healthy Control, Defaults) and switch <strong>Epoch Window</strong> to <strong>600 ms (Extended / ERP)</strong>. Acquire 100 trials in <strong>Pattern Reversal</strong> (notice the flat 0 µV baseline after ~220 ms), then switch to <strong>Flash VEP</strong> and run 100 trials to observe the damped <strong>~10 Hz rhythmic alpha after-discharge</strong> (230–550 ms).</li>
+              <li>Switch <strong>Task Mode</strong> to <strong>Rare Target (Oddball P300)</strong> (the Epoch Window automatically switches to 600 ms) and return to <strong>Pattern Reversal</strong>. Acquire 100 trials.</li>
+              <li>Observe the early <strong>Exogenous / Sensory (0–250 ms)</strong> N75–P100 complex followed by the mild <strong>N200</strong> (~230 ms) and broad <strong>Endogenous / Cognitive (300–550 ms)</strong> <strong>P300</strong> peak. Drag <strong>Marker (M1)</strong> to measure <strong>P300 latency (~380 ms)</strong> and click <strong>Log Measurement to Table</strong>.</li>
+              <li><em>Optional clinical check:</em> Switch to <strong>Unilateral Optic Neuritis / MS (Left Eye)</strong> in Oddball mode and run 100 trials on <strong>OS</strong> to see how early optic nerve conduction delay propagates downstream into P300 latency (~418 ms).</li>
+            </ol>
+          </div>
+
+          <div class="checkpoint-card" data-checkpoint="6">
+            <button type="button" class="checkpoint-summary" aria-expanded="true">
+              <span>Check Your Understanding (Stage 6)</span>
+              <span class="checkpoint-status" data-cp-status="6">Not answered</span>
+            </button>
+            <div class="checkpoint-body">
+              <p class="checkpoint-question">How do early exogenous (sensory) potentials (&lt;250 ms) differ from late endogenous (cognitive) ERPs (&gt;300 ms), and why don&apos;t induced alpha power changes (ERD/ERS) appear in time-domain averages?</p>
+              <textarea class="checkpoint-input" data-cp-input="6" placeholder="Write your explanation before revealing the model answer..."></textarea>
+              <div class="checkpoint-actions">
+                <button type="button" class="btn btn-sm" data-cp-reveal="6" aria-expanded="false">Reveal Model Explanation</button>
+              </div>
+              <div class="model-answer" data-cp-model="6" hidden>
+                <div class="model-answer-title">Model Explanation</div>
+                Fast <strong>exogenous (sensory) potentials</strong> (&lt;250 ms, such as N75–P100–N135) are obligatory cortical responses driven by the physical properties of the visual stimulus (contrast, luminance, focus) and anterior visual pathway conduction integrity. Slower <strong>endogenous (cognitive) ERPs</strong> (&gt;300 ms, such as the P300/P3b at ~380 ms) reflect internal cognitive evaluation—attention, target detection, and context updating—and depend on the task rather than stimulus physics alone, though upstream optic nerve delays still shift their arrival time.
+                <br /><br />
+                <strong>MATLAB Frequency-Domain Note:</strong> Stimulus-induced alpha-band power drops (event-related desynchronization, ERD) and rebounds (event-related synchronization, ERS) occurring over 200–1000 ms are not phase-locked to stimulus onset (<em>t = 0</em>). Because their phase varies across trials, these induced rhythms cancel out during time-domain averaging and require frequency-domain or time–frequency spectral analysis in MATLAB to detect.
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="guided-footer">
+        <button type="button" id="btnStagePrev" class="btn btn-sm" disabled>← Previous</button>
+        <button type="button" id="btnStageSummaryJump" class="btn btn-sm" style="display:none;">Copy / Export Lab Summary</button>
+        <button type="button" id="btnStageNext" class="btn btn-primary btn-sm">Next Stage →</button>
+      </div>
+    </aside>
+
+    <!-- Column 2: Experimental Controls -->
     <aside class="panel control-panel" aria-label="Experimental Controls">
       <!-- 1. Photosensitivity Safety & Stimulus Monitor -->
       <section class="control-section">
@@ -1390,6 +1893,15 @@
         </div>
 
         <div class="field-group">
+          <div class="field-label"><span>Task Mode</span></div>
+          <div class="segmented" role="group" aria-label="Cognitive Task Mode">
+            <button type="button" id="taskPassive" class="active" data-task="passive">Passive Viewing</button>
+            <button type="button" id="taskOddball" data-task="oddball">Rare Target (Oddball P300)</button>
+          </div>
+          <p id="taskModeNote" class="preset-note">Exogenous sensory VEP only (no target-detection task).</p>
+        </div>
+
+        <div class="field-group">
           <label class="field-label" for="selectPreset"><span>Clinical Case Preset</span></label>
           <select id="selectPreset" class="select-input">
             <option value="healthy">Healthy Control (Normal OS &amp; OD)</option>
@@ -1461,6 +1973,14 @@
       <!-- 4. Display & Signal Processing Options -->
       <section class="control-section">
         <h2 class="section-heading">Display &amp; Filtering</h2>
+
+        <div class="field-group">
+          <div class="field-label"><span>Epoch Window</span></div>
+          <div class="segmented" role="group" aria-label="Epoch Window">
+            <button type="button" id="epoch300Panel" class="active" data-epoch="300">300 ms (Clinical VEP)</button>
+            <button type="button" id="epoch600Panel" data-epoch="600">600 ms (Extended / ERP)</button>
+          </div>
+        </div>
 
         <div class="field-group">
           <div class="field-label"><span>Display Polarity</span></div>
@@ -1543,12 +2063,47 @@
         </div>
       </div>
 
+      <!-- Epoch Window & Spectral Domain Toolbar -->
+      <div class="stage-toolbar">
+        <div class="stage-toolbar-epoch">
+          <span class="stage-toolbar-label">Epoch Window:</span>
+          <div class="segmented segmented-compact" role="group" aria-label="Epoch Window Above Canvas">
+            <button type="button" id="epoch300Toolbar" class="active" data-epoch="300">300 ms (Clinical VEP)</button>
+            <button type="button" id="epoch600Toolbar" data-epoch="600">600 ms (Extended / ERP)</button>
+          </div>
+        </div>
+        <button type="button" id="btnToggleSpectrum" class="btn btn-sm btn-spectrum-toggle" aria-pressed="false" aria-controls="spectrumCard">
+          Show Spectrum (FFT) Comparison
+        </button>
+      </div>
+
+      <!-- Optional FFT Spectral Comparison Card (0-40 Hz) -->
+      <article id="spectrumCard" class="plot-card spectrum-card" aria-label="Frequency Spectrum Comparison" hidden>
+        <div class="plot-header">
+          <div class="plot-title-group">
+            <h2 class="plot-title">Time vs. Frequency Domain (FFT Amplitude Spectrum)</h2>
+            <span class="plot-spec">0–40 Hz · Hann-windowed 1024-pt FFT</span>
+          </div>
+          <div class="legend-inline">
+            <span class="legend-item"><span class="legend-swatch" style="background:#334155;"></span>Single Trial</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:#1D4ED8;"></span>Grand Average</span>
+            <span id="fftAlphaMetric" class="mono" style="color:var(--ink-secondary); font-weight:600;">Alpha (8–12 Hz): —</span>
+          </div>
+        </div>
+        <div class="canvas-container">
+          <canvas id="fftCanvas" class="canvas-fft" aria-label="Single Trial vs Grand Average Frequency Spectrum Plot"></canvas>
+        </div>
+        <p class="spectrum-annotation">
+          In your earlier MATLAB EEG analysis, computing the FFT revealed ongoing spontaneous rhythms such as the ~10 Hz occipital alpha peak alongside broadband 1/f noise. Because spontaneous alpha waves have random phase from trial to trial, time-domain signal averaging cancels their 10 Hz spectral peak by 1/√N as <em>N</em> increases, isolating only the stimulus-locked VEP energy.
+        </p>
+      </article>
+
       <!-- Top Plot: Latest Single Trial (Raw EEG) -->
       <article class="plot-card">
         <div class="plot-header">
           <div class="plot-title-group">
             <h2 class="plot-title">Latest Single Trial (Raw EEG)</h2>
-            <span class="plot-spec">−50 to +300 ms · ±60 µV · 1000 Hz</span>
+            <span id="rawPlotSpec" class="plot-spec">−50 to +300 ms · ±60 µV · 1000 Hz</span>
           </div>
           <div id="rawTrialStatus" class="plot-status">Awaiting trial</div>
         </div>
@@ -1562,7 +2117,7 @@
         <div class="plot-header">
           <div class="plot-title-group">
             <h2 class="plot-title">Trial History</h2>
-            <span class="plot-spec">Last 5 accepted trials · −50 to +300 ms · ±60 µV</span>
+            <span id="historyPlotSpec" class="plot-spec">Last 5 accepted trials · −50 to +300 ms · ±60 µV</span>
           </div>
           <div id="trialHistoryStatus" class="plot-status">No accepted trials yet</div>
         </div>
@@ -1610,7 +2165,7 @@
         <div class="plot-header">
           <div class="plot-title-group">
             <h2 class="plot-title">Running Grand Average VEP</h2>
-            <span class="plot-spec">−50 to +300 ms · ±20 µV · Drag M1 / P2 cursors</span>
+            <span id="avgPlotSpec" class="plot-spec">−50 to +300 ms · ±20 µV · Drag M1 / P2 cursors</span>
           </div>
           <div class="legend-inline">
             <span class="legend-item"><span class="legend-swatch" style="background:#1D4ED8;"></span>Grand Avg</span>
@@ -1659,6 +2214,7 @@
             <h2 class="table-title">Student Measurement Log &amp; Data Export</h2>
           </div>
           <div class="export-group">
+            <button type="button" id="btnOpenLabSummary" class="btn btn-primary btn-sm">Copy / Export Lab Summary</button>
             <button type="button" id="btnExportRaw" class="btn btn-sm" disabled>Export Raw Trials (.csv)</button>
             <button type="button" id="btnExportAvg" class="btn btn-sm" disabled>Export Grand Average (.csv)</button>
             <button type="button" id="btnClearLog" class="btn btn-sm btn-danger-outline" disabled>Clear Table</button>
@@ -1716,6 +2272,27 @@
     </div>
   </div>
 
+  <!-- Printable / Shareable Lab Summary Modal -->
+  <div id="summaryModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="summaryModalTitle">
+    <div class="modal-dialog modal-dialog-wide">
+      <div class="guided-header-top" style="margin-bottom:8px;">
+        <div>
+          <h2 id="summaryModalTitle" class="modal-title">VEP Capstone Lab Summary</h2>
+          <div id="summaryStatsMeta" class="guided-meta" style="margin-top:2px;">0 measurements · 0/5 checkpoint reflections</div>
+        </div>
+        <button type="button" id="btnSummaryCloseX" class="btn btn-sm" style="min-height:28px; padding:4px 9px;">Close</button>
+      </div>
+      <textarea id="summaryPreviewText" class="summary-preview" readonly aria-label="Formatted Lab Summary Text"></textarea>
+      <div class="modal-actions">
+        <span id="summaryCopyFeedback" class="copy-feedback" role="status" aria-live="polite"></span>
+        <button type="button" id="btnCopySummary" class="btn btn-primary btn-sm">Copy to Clipboard</button>
+        <button type="button" id="btnDownloadSummaryTxt" class="btn btn-sm">Download Text (.txt)</button>
+        <button type="button" id="btnDownloadSummaryCsv" class="btn btn-sm">Download Summary (.csv)</button>
+        <button type="button" id="btnPrintSummary" class="btn btn-sm">Print</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     (function () {
       'use strict';
@@ -1725,8 +2302,8 @@
       // =========================================================================
       const SAMPLE_RATE = 1000; // Hz (1 ms per sample)
       const T_START = -50;      // ms
-      const T_END = 300;        // ms
-      const N_SAMPLES = T_END - T_START + 1; // 351 samples
+      const T_MAX_END = 600;    // ms (always simulate full extended window internally)
+      const N_SAMPLES = T_MAX_END - T_START + 1; // 651 samples (-50 to +600 ms)
       const ARTIFACT_THRESHOLD_UV = 50.0;
       const ARTIFACT_PROB = 0.08; // ~8% of trials contain large blink/movement artifact
 
@@ -1744,6 +2321,12 @@
         { name: 'P2', t0: 120, amp: 9.0,  sigma: 13 },
         { name: 'N3', t0: 155, amp: -4.0, sigma: 15 },
         { name: 'P3', t0: 200, amp: 3.0,  sigma: 18 }
+      ];
+
+      // Endogenous Cognitive Oddball ERP Components (added on top of sensory VEP)
+      const ODDBALL_COMPONENTS = [
+        { name: 'N200', t0: 230, amp: -2.5, sigma: 20 },
+        { name: 'P300', t0: 380, amp: 11.0, sigma: 45 }
       ];
 
       const PRESET_INFO = {
@@ -1768,6 +2351,8 @@
         // Controls
         safeMode: true,
         stimulusMode: 'pattern', // 'pattern' | 'flash'
+        taskMode: 'passive',     // 'passive' | 'oddball'
+        epochEndMs: 300,         // 300 (Clinical VEP) | 600 (Extended / ERP)
         preset: 'healthy',       // 'healthy' | 'optic_neuritis' | 'compressive'
         eye: 'OS',               // 'OS' | 'OD'
         checkWidth: 1.00,        // 0.25 to 1.00 deg
@@ -1779,8 +2364,8 @@
         showSEM: true,
         showGroundTruth: false,
 
-        // Acquisition buffers
-        acceptedTrials: [],      // Array<Float64Array> (each length 351)
+        // Acquisition buffers (always full 651 samples from -50 to +600 ms)
+        acceptedTrials: [],      // Array<Float64Array> (each length 651)
         sumWave: new Float64Array(N_SAMPLES),
         sumSqWave: new Float64Array(N_SAMPLES),
         meanWave: new Float64Array(N_SAMPLES),
@@ -1804,28 +2389,68 @@
         flashIntensity: 0,
         lastVisualFlipTime: 0,
 
-        // Interactive callipers on Grand Average canvas (in ms, integer -50..300)
+        // Interactive callipers on Grand Average canvas (in ms, integer -50..epochEndMs)
         m1Ms: 75,
         p2Ms: 100,
         draggingCursor: null,    // 'm1' | 'p2' | null
         hoverMs: null,
+
+        // Guided Lab & Spectral Bridge state
+        guidedLabOpen: true,
+        currentStage: 1,
+        showSpectrum: false,
+        reflections: { '2': '', '3': '', '4': '', '5': '', '6': '' },
 
         // Logged student measurements
         measurementLog: [],
         nextLogId: 1
       };
 
+      function getVisibleSampleCount() {
+        return state.epochEndMs - T_START + 1; // 351 or 651
+      }
+
       // =========================================================================
       // 3. DOM REFERENCES
       // =========================================================================
       const dom = {
-        btnWalkthroughToggle: document.getElementById('btnWalkthroughToggle'),
-        walkthroughBtnCount: document.getElementById('walkthroughBtnCount'),
-        labWalkthroughDrawer: document.getElementById('labWalkthroughDrawer'),
-        walkthroughProgressText: document.getElementById('walkthroughProgressText'),
-        btnWalkthroughReset: document.getElementById('btnWalkthroughReset'),
-        btnWalkthroughClose: document.getElementById('btnWalkthroughClose'),
-        walkthroughCheckboxes: Array.from(document.querySelectorAll('#labWalkthroughDrawer input[type="checkbox"]')),
+        topbarEpochMeta: document.getElementById('topbarEpochMeta'),
+        workspaceMain: document.getElementById('workspaceMain'),
+        btnGuidedLabToggle: document.getElementById('btnGuidedLabToggle'),
+        guidedLabHeaderStage: document.getElementById('guidedLabHeaderStage'),
+        guidedLabPanel: document.getElementById('guidedLabPanel'),
+        guidedProgressMeta: document.getElementById('guidedProgressMeta'),
+        btnGuidedCollapse: document.getElementById('btnGuidedCollapse'),
+        stageProgressFill: document.getElementById('stageProgressFill'),
+        stageStepBtns: Array.from(document.querySelectorAll('.stage-step-btn')),
+        stagePanes: Array.from(document.querySelectorAll('.stage-pane')),
+        btnStagePrev: document.getElementById('btnStagePrev'),
+        btnStageNext: document.getElementById('btnStageNext'),
+        btnStageSummaryJump: document.getElementById('btnStageSummaryJump'),
+
+        epoch300Panel: document.getElementById('epoch300Panel'),
+        epoch600Panel: document.getElementById('epoch600Panel'),
+        epoch300Toolbar: document.getElementById('epoch300Toolbar'),
+        epoch600Toolbar: document.getElementById('epoch600Toolbar'),
+        rawPlotSpec: document.getElementById('rawPlotSpec'),
+        historyPlotSpec: document.getElementById('historyPlotSpec'),
+        avgPlotSpec: document.getElementById('avgPlotSpec'),
+
+        btnToggleSpectrum: document.getElementById('btnToggleSpectrum'),
+        spectrumCard: document.getElementById('spectrumCard'),
+        fftCanvas: document.getElementById('fftCanvas'),
+        fftAlphaMetric: document.getElementById('fftAlphaMetric'),
+
+        btnOpenLabSummary: document.getElementById('btnOpenLabSummary'),
+        summaryModal: document.getElementById('summaryModal'),
+        summaryStatsMeta: document.getElementById('summaryStatsMeta'),
+        summaryPreviewText: document.getElementById('summaryPreviewText'),
+        summaryCopyFeedback: document.getElementById('summaryCopyFeedback'),
+        btnSummaryCloseX: document.getElementById('btnSummaryCloseX'),
+        btnCopySummary: document.getElementById('btnCopySummary'),
+        btnDownloadSummaryTxt: document.getElementById('btnDownloadSummaryTxt'),
+        btnDownloadSummaryCsv: document.getElementById('btnDownloadSummaryCsv'),
+        btnPrintSummary: document.getElementById('btnPrintSummary'),
 
         toggleSafeMode: document.getElementById('toggleSafeMode'),
         safetyStateLabel: document.getElementById('safetyStateLabel'),
@@ -1848,6 +2473,9 @@
 
         modePattern: document.getElementById('modePattern'),
         modeFlash: document.getElementById('modeFlash'),
+        taskPassive: document.getElementById('taskPassive'),
+        taskOddball: document.getElementById('taskOddball'),
+        taskModeNote: document.getElementById('taskModeNote'),
         selectPreset: document.getElementById('selectPreset'),
         presetDescription: document.getElementById('presetDescription'),
         eyeOS: document.getElementById('eyeOS'),
@@ -2010,17 +2638,27 @@
       }
 
       /**
-       * Evaluates noise-free True_VEP(t) across all 351 samples (-50..+300 ms).
-       * Optional trialLatencyJitterMs adds small physiological inter-trial jitter (larger in Flash VEP).
+       * Evaluates noise-free True_VEP(t) across all 651 samples (-50..+600 ms).
+       * - Passive Pattern Reversal returns smoothly to 0 uV baseline after N140 (~220 ms).
+       * - Passive Flash VEP includes a damped ~10 Hz rhythmic alpha after-discharge (~230-550 ms, tau = 120 ms).
+       * - Rare Target (Oddball P300) overlays endogenous N200 (~230 ms, -2.5 uV) and P300/P3b (~380 ms, +11.0 uV),
+       *   propagating upstream clinical optic nerve conduction delays (dLat) into the cognitive latencies.
        */
       function computeTrueVEP(trialLatencyJitterMs = 0, trialAmpJitter = 1.0) {
         const out = new Float64Array(N_SAMPLES);
-        const comps = state.stimulusMode === 'pattern' ? PATTERN_COMPONENTS : FLASH_COMPONENTS;
+        const isPattern = state.stimulusMode === 'pattern';
+        const isOddball = state.taskMode === 'oddball';
+        const comps = isPattern ? PATTERN_COMPONENTS : FLASH_COMPONENTS;
         const { dLat, ampScale, widthScale } = computePhysiologyModifiers();
+
+        // Endogenous cognitive ERP amplitude has milder coupling to optical attenuation
+        const cogAmpScale = Math.max(0.45, Math.min(1.05, 0.45 + 0.55 * ampScale));
 
         for (let i = 0; i < N_SAMPLES; i++) {
           const t = T_START + i;
           let v = 0;
+
+          // 1. Primary exogenous sensory VEP components
           for (let k = 0; k < comps.length; k++) {
             const c = comps[k];
             const mu = c.t0 + dLat + trialLatencyJitterMs;
@@ -2028,6 +2666,29 @@
             const z = (t - mu) / sigma;
             v += (c.amp * ampScale * trialAmpJitter) * Math.exp(-0.5 * z * z);
           }
+
+          // 2. Post-flash damped ~10 Hz rhythmic alpha after-discharge (~230 to 550 ms, tau = 120 ms)
+          if (!isPattern) {
+            const tShift = t - (230 + dLat + trialLatencyJitterMs);
+            if (tShift > -35) {
+              const onset = 1.0 / (1.0 + Math.exp(-(tShift - 5.0) / 8.0));
+              const decay = Math.exp(-Math.max(0, tShift - 20.0) / 120.0);
+              const tailTaper = t > 520 ? Math.exp(-Math.pow((t - 520) / 38.0, 2)) : 1.0;
+              v += 3.5 * ampScale * trialAmpJitter * onset * decay * tailTaper * Math.sin(2.0 * Math.PI * 0.010 * tShift);
+            }
+          }
+
+          // 3. Optional endogenous cognitive ERP (Visual Oddball N200 + P300/P3b)
+          if (isOddball) {
+            for (let k = 0; k < ODDBALL_COMPONENTS.length; k++) {
+              const c = ODDBALL_COMPONENTS[k];
+              const mu = c.t0 + dLat + trialLatencyJitterMs;
+              const sigma = c.sigma * widthScale;
+              const z = (t - mu) / sigma;
+              v += (c.amp * cogAmpScale * trialAmpJitter) * Math.exp(-0.5 * z * z);
+            }
+          }
+
           out[i] = v;
         }
         return out;
@@ -2113,7 +2774,8 @@
         const injectArtifact = Math.random() < ARTIFACT_PROB;
         let artCenter = 0, artAmp = 0, artSigma = 40, artSign = 1;
         if (injectArtifact) {
-          artCenter = -15 + Math.random() * 270;
+          const artSpan = state.epochEndMs === 600 ? 540 : 270;
+          artCenter = -15 + Math.random() * artSpan;
           artSign = Math.random() < 0.5 ? 1 : -1;
           artAmp = artSign * (62 + Math.random() * 38); // guaranteed > ±55 uV
           artSigma = 26 + Math.random() * 28;
@@ -2177,7 +2839,8 @@
 
       /**
        * Computes Estimated SNR from the running Grand Average waveform:
-       * Ratio of RMS in evoked response window (+40 to +220 ms) to RMS in pre-stimulus baseline (-50 to 0 ms).
+       * Ratio of RMS in evoked response window (+40 to +220 ms in passive mode,
+       * or +40 to +520 ms in Oddball P300 mode) to RMS in pre-stimulus baseline (-50 to 0 ms).
        */
       function computeEstimatedSNR() {
         const N = state.acceptedTrials.length;
@@ -2192,9 +2855,10 @@
         }
         const rmsBase = Math.sqrt(baseSq / baseCount);
 
+        const sigEnd = (state.taskMode === 'oddball' && state.epochEndMs >= 520) ? 520 : 220;
         let sigSq = 0;
         let sigCount = 0;
-        for (let t = 40; t <= 220; t++) {
+        for (let t = 40; t <= sigEnd; t++) {
           const v = state.meanWave[t - T_START];
           sigSq += v * v;
           sigCount++;
@@ -2383,12 +3047,12 @@
       }
 
       function timeToX(tMs, pad, plotW) {
-        return pad.left + ((tMs - T_START) / (T_END - T_START)) * plotW;
+        return pad.left + ((tMs - T_START) / (state.epochEndMs - T_START)) * plotW;
       }
 
       function xToTime(x, pad, plotW) {
         const frac = (x - pad.left) / plotW;
-        return Math.round(Math.max(T_START, Math.min(T_END, T_START + frac * (T_END - T_START))));
+        return Math.round(Math.max(T_START, Math.min(state.epochEndMs, T_START + frac * (state.epochEndMs - T_START))));
       }
 
       function uvToY(uv, yMax, pad, plotH) {
@@ -2400,6 +3064,11 @@
       function drawOscilloscopeGrid(ctx, width, height, pad, yMax, yTicks) {
         const plotW = width - pad.left - pad.right;
         const plotH = height - pad.top - pad.bottom;
+        const tEnd = state.epochEndMs;
+        const isExtended = tEnd > 300;
+        const minorStep = isExtended ? 25 : 10;
+        const majorStep = 50;
+        const labelStep = isExtended ? (plotW < 520 ? 100 : 50) : 50;
 
         // Clean background
         ctx.fillStyle = '#FFFFFF';
@@ -2409,12 +3078,12 @@
         ctx.fillStyle = '#FCFDFE';
         ctx.fillRect(pad.left, pad.top, plotW, plotH);
 
-        // Minor vertical grid lines every 10 ms
+        // Minor vertical grid lines
         ctx.strokeStyle = '#F1F5F9';
         ctx.lineWidth = 1;
         ctx.beginPath();
-        for (let t = -50; t <= 300; t += 10) {
-          if (t % 50 === 0) continue;
+        for (let t = T_START; t <= tEnd; t += minorStep) {
+          if (t % majorStep === 0) continue;
           const x = Math.floor(timeToX(t, pad, plotW)) + 0.5;
           ctx.moveTo(x, pad.top);
           ctx.lineTo(x, pad.top + plotH);
@@ -2425,7 +3094,7 @@
         ctx.strokeStyle = '#E2E8F0';
         ctx.lineWidth = 1;
         ctx.beginPath();
-        for (let t = -50; t <= 300; t += 50) {
+        for (let t = T_START; t <= tEnd; t += majorStep) {
           const x = Math.floor(timeToX(t, pad, plotW)) + 0.5;
           ctx.moveTo(x, pad.top);
           ctx.lineTo(x, pad.top + plotH);
@@ -2476,7 +3145,8 @@
         ctx.font = '11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'top';
-        for (let t = -50; t <= 300; t += 50) {
+        for (let t = T_START; t <= tEnd; t += majorStep) {
+          if (isExtended && labelStep === 100 && t !== T_START && t % 100 !== 0) continue;
           const x = timeToX(t, pad, plotW);
           ctx.fillText(t === 0 ? '0 ms' : String(t), x, pad.top + plotH + 6);
         }
@@ -2516,6 +3186,7 @@
         const yMax = 60;
         const yTicks = [60, 30, 0, -30, -60];
         const { plotW, plotH } = drawOscilloscopeGrid(ctx, width, height, PLOT_PAD_RAW, yMax, yTicks);
+        const visN = getVisibleSampleCount();
 
         // Draw ±50 uV artifact rejection thresholds if enabled
         if (state.artifactRejection) {
@@ -2561,7 +3232,7 @@
         ctx.strokeStyle = (!inspecting && state.latestTrialRejected) ? '#DC2626' : (inspecting ? '#1D4ED8' : '#1E293B');
         ctx.lineWidth = 1.4;
         ctx.beginPath();
-        for (let i = 0; i < N_SAMPLES; i++) {
+        for (let i = 0; i < visN; i++) {
           const x = timeToX(T_START + i, PLOT_PAD_RAW, plotW);
           const y = uvToY(activeTrial[i], yMax, PLOT_PAD_RAW, plotH);
           if (i === 0) ctx.moveTo(x, y);
@@ -2571,9 +3242,10 @@
         ctx.restore();
       }
 
-      function computePeakAbs(arr) {
+      function computePeakAbs(arr, limit = arr.length) {
         let m = 0;
-        for (let i = 0; i < arr.length; i++) {
+        const len = Math.min(arr.length, limit);
+        for (let i = 0; i < len; i++) {
           const a = Math.abs(arr[i]);
           if (a > m) m = a;
         }
@@ -2584,18 +3256,19 @@
         const N = state.acceptedTrials.length;
         const startIdx = Math.max(0, N - 5);
         const visibleCount = Math.min(5, N);
+        const visN = getVisibleSampleCount();
 
         if (N === 0) {
           dom.trialHistoryStatus.textContent = 'No accepted trials yet';
           dom.trialHistoryStatus.className = 'plot-status';
         } else {
-          // Compute mean peak-to-peak / RMS consistency across the visible last trials
+          // Compute mean RMS consistency across the visible last trials in active window
           let sumRms = 0;
           for (let k = startIdx; k < N; k++) {
             const tr = state.acceptedTrials[k];
             let sq = 0;
-            for (let i = 0; i < N_SAMPLES; i++) sq += tr[i] * tr[i];
-            sumRms += Math.sqrt(sq / N_SAMPLES);
+            for (let i = 0; i < visN; i++) sq += tr[i] * tr[i];
+            sumRms += Math.sqrt(sq / visN);
           }
           const avgRms = sumRms / visibleCount;
           dom.trialHistoryStatus.textContent = `Showing #${startIdx + 1}–#${N} · Mean RMS ${avgRms.toFixed(1)} µV · Click to inspect`;
@@ -2604,6 +3277,7 @@
 
         const yMax = 60;
         const pad = { left: 4, right: 4, top: 6, bottom: 6 };
+        const step = visN > 400 ? 3 : 2;
 
         for (let slotIdx = 0; slotIdx < 5; slotIdx++) {
           const slotEl = dom.historySlots[slotIdx];
@@ -2649,7 +3323,7 @@
           }
 
           const trial = state.acceptedTrials[trialIdx];
-          const peakAbs = computePeakAbs(trial);
+          const peakAbs = computePeakAbs(trial, visN);
           const isLatest = trialIdx === N - 1;
           const isInspected = state.inspectedTrialIndex === trialIdx;
 
@@ -2693,7 +3367,7 @@
             ctx.strokeStyle = 'rgba(29, 78, 216, 0.30)';
             ctx.lineWidth = 1;
             ctx.beginPath();
-            for (let i = 0; i < N_SAMPLES; i += 2) {
+            for (let i = 0; i < visN; i += step) {
               const x = timeToX(T_START + i, pad, plotW);
               const y = uvToY(state.meanWave[i], yMax, pad, plotH);
               if (i === 0) ctx.moveTo(x, y);
@@ -2712,7 +3386,7 @@
           ctx.strokeStyle = isInspected ? '#1D4ED8' : (isLatest ? '#0F172A' : '#334155');
           ctx.lineWidth = isLatest || isInspected ? 1.35 : 1.15;
           ctx.beginPath();
-          for (let i = 0; i < N_SAMPLES; i += 2) {
+          for (let i = 0; i < visN; i += step) {
             const x = timeToX(T_START + i, pad, plotW);
             const y = uvToY(trial[i], yMax, pad, plotH);
             if (i === 0) ctx.moveTo(x, y);
@@ -2728,6 +3402,7 @@
         const yMax = 20;
         const yTicks = [20, 15, 10, 5, 0, -5, -10, -15, -20];
         const { plotW, plotH } = drawOscilloscopeGrid(ctx, width, height, PLOT_PAD_AVG, yMax, yTicks);
+        const visN = getVisibleSampleCount();
 
         const N = state.acceptedTrials.length;
 
@@ -2735,6 +3410,54 @@
         ctx.beginPath();
         ctx.rect(PLOT_PAD_AVG.left + 1, PLOT_PAD_AVG.top + 1, plotW - 2, plotH - 2);
         ctx.clip();
+
+        // Optional Oddball P300 Exogenous (0-250 ms) vs. Endogenous (300-550 ms) shaded bands
+        if (state.taskMode === 'oddball') {
+          const xExoStart = timeToX(0, PLOT_PAD_AVG, plotW);
+          const xExoEnd = timeToX(250, PLOT_PAD_AVG, plotW);
+          ctx.fillStyle = 'rgba(2, 132, 199, 0.05)';
+          ctx.fillRect(xExoStart, PLOT_PAD_AVG.top, xExoEnd - xExoStart, plotH);
+
+          ctx.strokeStyle = 'rgba(2, 132, 199, 0.22)';
+          ctx.lineWidth = 1;
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath();
+          ctx.moveTo(Math.floor(xExoEnd) + 0.5, PLOT_PAD_AVG.top);
+          ctx.lineTo(Math.floor(xExoEnd) + 0.5, PLOT_PAD_AVG.top + plotH);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.fillStyle = '#0369A1';
+          ctx.font = '600 10px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+          const exoCenterX = (xExoStart + xExoEnd) / 2;
+          ctx.fillText('Exogenous / Sensory (0–250 ms)', exoCenterX, PLOT_PAD_AVG.top + 18);
+
+          if (state.epochEndMs > 300) {
+            const xEndoStart = timeToX(300, PLOT_PAD_AVG, plotW);
+            const xEndoEnd = timeToX(Math.min(550, state.epochEndMs), PLOT_PAD_AVG, plotW);
+            ctx.fillStyle = 'rgba(109, 40, 217, 0.055)';
+            ctx.fillRect(xEndoStart, PLOT_PAD_AVG.top, xEndoEnd - xEndoStart, plotH);
+
+            ctx.strokeStyle = 'rgba(109, 40, 217, 0.24)';
+            ctx.lineWidth = 1;
+            ctx.setLineDash([3, 3]);
+            ctx.beginPath();
+            ctx.moveTo(Math.floor(xEndoStart) + 0.5, PLOT_PAD_AVG.top);
+            ctx.lineTo(Math.floor(xEndoStart) + 0.5, PLOT_PAD_AVG.top + plotH);
+            ctx.moveTo(Math.floor(xEndoEnd) + 0.5, PLOT_PAD_AVG.top);
+            ctx.lineTo(Math.floor(xEndoEnd) + 0.5, PLOT_PAD_AVG.top + plotH);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.fillStyle = '#6D28D9';
+            ctx.font = '600 10px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'top';
+            ctx.fillText('Endogenous / Cognitive (300–550 ms)', (xEndoStart + xEndoEnd) / 2, PLOT_PAD_AVG.top + 18);
+          }
+        }
 
         // Subtle shaded span between M1 and P2 callipers
         const xM1 = timeToX(state.m1Ms, PLOT_PAD_AVG, plotW);
@@ -2746,13 +3469,13 @@
         if (state.showSEM && N >= 2) {
           ctx.fillStyle = 'rgba(29, 78, 216, 0.14)';
           ctx.beginPath();
-          for (let i = 0; i < N_SAMPLES; i++) {
+          for (let i = 0; i < visN; i++) {
             const x = timeToX(T_START + i, PLOT_PAD_AVG, plotW);
             const y = uvToY(state.meanWave[i] + state.semWave[i], yMax, PLOT_PAD_AVG, plotH);
             if (i === 0) ctx.moveTo(x, y);
             else ctx.lineTo(x, y);
           }
-          for (let i = N_SAMPLES - 1; i >= 0; i--) {
+          for (let i = visN - 1; i >= 0; i--) {
             const x = timeToX(T_START + i, PLOT_PAD_AVG, plotW);
             const y = uvToY(state.meanWave[i] - state.semWave[i], yMax, PLOT_PAD_AVG, plotH);
             ctx.lineTo(x, y);
@@ -2769,7 +3492,7 @@
           ctx.lineWidth = 1.85;
           ctx.setLineDash([6, 4]);
           ctx.beginPath();
-          for (let i = 0; i < N_SAMPLES; i++) {
+          for (let i = 0; i < visN; i++) {
             const x = timeToX(T_START + i, PLOT_PAD_AVG, plotW);
             const y = uvToY(truth[i], yMax, PLOT_PAD_AVG, plotH);
             if (i === 0) ctx.moveTo(x, y);
@@ -2785,7 +3508,7 @@
           ctx.lineWidth = 2.25;
           ctx.lineJoin = 'round';
           ctx.beginPath();
-          for (let i = 0; i < N_SAMPLES; i++) {
+          for (let i = 0; i < visN; i++) {
             const x = timeToX(T_START + i, PLOT_PAD_AVG, plotW);
             const y = uvToY(state.meanWave[i], yMax, PLOT_PAD_AVG, plotH);
             if (i === 0) ctx.moveTo(x, y);
@@ -2962,6 +3685,9 @@
         drawRawCanvas();
         drawTrialHistory();
         drawAvgCanvas();
+        if (state.showSpectrum) {
+          drawFFTCanvas();
+        }
       }
 
       function fmtSigned(val, decimals) {
@@ -3197,12 +3923,14 @@
 
       function buildFilenamePrefix() {
         const mode = state.stimulusMode === 'pattern' ? 'PatternVEP' : 'FlashVEP';
-        return `${mode}_${state.preset}_${state.eye}_N${state.acceptedTrials.length}`;
+        const taskTag = state.taskMode === 'oddball' ? '_OddballP300' : '';
+        return `${mode}${taskTag}_${state.preset}_${state.eye}_${state.epochEndMs}ms_N${state.acceptedTrials.length}`;
       }
 
       function exportRawTrialsCSV() {
         const N = state.acceptedTrials.length;
         if (N === 0) return;
+        const visN = getVisibleSampleCount();
 
         const headerCols = ['Time_ms'];
         for (let j = 1; j <= N; j++) {
@@ -3210,7 +3938,7 @@
         }
         const lines = [headerCols.join(',')];
 
-        for (let i = 0; i < N_SAMPLES; i++) {
+        for (let i = 0; i < visN; i++) {
           const row = new Array(N + 1);
           row[0] = String(T_START + i);
           for (let j = 0; j < N; j++) {
@@ -3225,9 +3953,10 @@
       function exportGrandAverageCSV() {
         const N = state.acceptedTrials.length;
         if (N === 0) return;
+        const visN = getVisibleSampleCount();
 
         const lines = ['Time_ms,Averaged_VEP_uV,SEM_uV'];
-        for (let i = 0; i < N_SAMPLES; i++) {
+        for (let i = 0; i < visN; i++) {
           const t = T_START + i;
           const avg = state.meanWave[i].toFixed(3);
           const sem = (N >= 2 ? state.semWave[i] : 0).toFixed(3);
@@ -3311,6 +4040,64 @@
 
       dom.modePattern.addEventListener('click', () => setStimulusMode('pattern'));
       dom.modeFlash.addEventListener('click', () => setStimulusMode('flash'));
+
+      // Epoch Window toggle (300 ms vs 600 ms — smoothly rescales WITHOUT losing collected trials)
+      function syncEpochWindowUI() {
+        const is600 = state.epochEndMs === 600;
+        dom.epoch300Panel.classList.toggle('active', !is600);
+        dom.epoch600Panel.classList.toggle('active', is600);
+        dom.epoch300Toolbar.classList.toggle('active', !is600);
+        dom.epoch600Toolbar.classList.toggle('active', is600);
+
+        const winLabel = `−50 to +${state.epochEndMs} ms`;
+        dom.topbarEpochMeta.textContent = `Oz–Fz Electrophysiology · 1000 Hz · ${winLabel}`;
+        dom.rawPlotSpec.textContent = `${winLabel} · ±60 µV · 1000 Hz`;
+        dom.historyPlotSpec.textContent = `Last 5 accepted trials · ${winLabel} · ±60 µV`;
+        dom.avgPlotSpec.textContent = `${winLabel} · ±20 µV · Drag M1 / P2 cursors`;
+      }
+
+      function setEpochWindow(endMs, shouldRedraw = true) {
+        if (state.epochEndMs === endMs) {
+          syncEpochWindowUI();
+          return;
+        }
+        state.epochEndMs = endMs;
+        // Clamp callipers cleanly inside the active time window without clearing trials
+        state.m1Ms = Math.max(T_START, Math.min(state.epochEndMs, state.m1Ms));
+        state.p2Ms = Math.max(T_START, Math.min(state.epochEndMs, state.p2Ms));
+        if (state.hoverMs !== null && state.hoverMs > state.epochEndMs) {
+          state.hoverMs = null;
+        }
+        syncEpochWindowUI();
+        if (shouldRedraw) {
+          updateReadoutsAndPlots();
+        }
+      }
+
+      dom.epoch300Panel.addEventListener('click', () => setEpochWindow(300));
+      dom.epoch600Panel.addEventListener('click', () => setEpochWindow(600));
+      dom.epoch300Toolbar.addEventListener('click', () => setEpochWindow(300));
+      dom.epoch600Toolbar.addEventListener('click', () => setEpochWindow(600));
+
+      // Cognitive Task Mode toggle (Passive Viewing | Rare Target Oddball P300)
+      function setTaskMode(mode) {
+        if (state.taskMode === mode) return;
+        state.taskMode = mode;
+        const isOddball = mode === 'oddball';
+        dom.taskPassive.classList.toggle('active', !isOddball);
+        dom.taskOddball.classList.toggle('active', isOddball);
+        dom.taskModeNote.textContent = isOddball
+          ? 'Overlays endogenous N200 (~230 ms) and cognitive P300/P3b (~380 ms) on top of sensory VEP; auto-expands epoch to 600 ms.'
+          : 'Exogenous sensory VEP only (no target-detection task).';
+
+        if (isOddball && state.epochEndMs !== 600) {
+          setEpochWindow(600, false);
+        }
+        resetAcquisition();
+      }
+
+      dom.taskPassive.addEventListener('click', () => setTaskMode('passive'));
+      dom.taskOddball.addEventListener('click', () => setTaskMode('oddball'));
 
       // Clinical Preset selector
       dom.selectPreset.addEventListener('change', () => {
@@ -3422,14 +4209,15 @@
         const m1Uv = state.meanWave[state.m1Ms - T_START];
         const p2Uv = state.meanWave[state.p2Ms - T_START];
         const presetLabel = PRESET_INFO[state.preset].label;
+        const taskSuffix = state.taskMode === 'oddball' ? ' · Oddball P300' : '';
         const paramSummary = state.stimulusMode === 'pattern'
-          ? `${presetLabel} (${state.checkWidth.toFixed(2)}°, ${state.contrast}%, ${state.luminance} cd/m², ${state.defocus.toFixed(2)} D)`
-          : `${presetLabel} (${state.contrast}%, ${state.luminance} cd/m², ${state.defocus.toFixed(2)} D)`;
+          ? `${presetLabel}${taskSuffix} (${state.checkWidth.toFixed(2)}°, ${state.contrast}%, ${state.luminance} cd/m², ${state.defocus.toFixed(2)} D)`
+          : `${presetLabel}${taskSuffix} (${state.contrast}%, ${state.luminance} cd/m², ${state.defocus.toFixed(2)} D)`;
 
         state.measurementLog.push({
           id: state.nextLogId++,
           condition: paramSummary,
-          stimulus: state.stimulusMode === 'pattern' ? 'Pattern Rev.' : 'Flash VEP',
+          stimulus: (state.stimulusMode === 'pattern' ? 'Pattern Rev.' : 'Flash VEP') + (state.taskMode === 'oddball' ? ' (P300)' : ''),
           eye: state.eye,
           n: N,
           m1Ms: state.m1Ms,
@@ -3475,61 +4263,557 @@
         updateReadoutsAndPlots();
       });
 
-      // Lab Walkthrough Drawer toggle & checklist state
-      function setWalkthroughOpen(isOpen) {
-        dom.labWalkthroughDrawer.hidden = !isOpen;
-        dom.btnWalkthroughToggle.setAttribute('aria-expanded', String(isOpen));
+      // =========================================================================
+      // 11B. FFT SPECTRAL COMPARISON (0–40 Hz, RADIX-2 COOLEY-TUKEY)
+      // =========================================================================
+
+      const FFT_N = 1024;
+      const FFT_MAX_HZ = 40;
+
+      function computeAmplitudeSpectrum(samples) {
+        const visN = getVisibleSampleCount(); // 351 or 651 (both <= 1024)
+        const re = new Float64Array(FFT_N);
+        const im = new Float64Array(FFT_N);
+        for (let i = 0; i < visN; i++) {
+          const w = 0.5 * (1.0 - Math.cos((2.0 * Math.PI * i) / (visN - 1)));
+          re[i] = samples[i] * w;
+        }
+
+        // Bit-reversal permutation
+        let j = 0;
+        for (let i = 1; i < FFT_N; i++) {
+          let bit = FFT_N >> 1;
+          while (j & bit) {
+            j ^= bit;
+            bit >>= 1;
+          }
+          j ^= bit;
+          if (i < j) {
+            const tr = re[i]; re[i] = re[j]; re[j] = tr;
+            const ti = im[i]; im[i] = im[j]; im[j] = ti;
+          }
+        }
+
+        // Iterative Cooley-Tukey butterflies
+        for (let len = 2; len <= FFT_N; len <<= 1) {
+          const half = len >> 1;
+          const ang = (-2.0 * Math.PI) / len;
+          const wLenRe = Math.cos(ang);
+          const wLenIm = Math.sin(ang);
+          for (let i = 0; i < FFT_N; i += len) {
+            let wRe = 1.0;
+            let wIm = 0.0;
+            for (let k = 0; k < half; k++) {
+              const uRe = re[i + k];
+              const uIm = im[i + k];
+              const vRe = re[i + k + half] * wRe - im[i + k + half] * wIm;
+              const vIm = re[i + k + half] * wIm + im[i + k + half] * wRe;
+              re[i + k] = uRe + vRe;
+              im[i + k] = uIm + vIm;
+              re[i + k + half] = uRe - vRe;
+              im[i + k + half] = uIm - vIm;
+              const nextWRe = wRe * wLenRe - wIm * wLenIm;
+              wIm = wRe * wLenIm + wIm * wLenRe;
+              wRe = nextWRe;
+            }
+          }
+        }
+
+        // Single-sided amplitude spectrum normalized for Hann window (coherent gain = 0.5)
+        const maxBin = Math.ceil((FFT_MAX_HZ * FFT_N) / SAMPLE_RATE) + 1;
+        const freqs = new Float64Array(maxBin);
+        const amps = new Float64Array(maxBin);
+        const scale = 2.0 / (visN * 0.5);
+        for (let k = 0; k < maxBin; k++) {
+          freqs[k] = (k * SAMPLE_RATE) / FFT_N;
+          const mag = Math.hypot(re[k], im[k]);
+          amps[k] = k === 0 ? mag / (visN * 0.5) : mag * scale;
+        }
+        return { freqs, amps };
       }
 
-      function updateWalkthroughProgress() {
-        let completed = 0;
-        const checkedSteps = [];
-        dom.walkthroughCheckboxes.forEach((cb) => {
-          const card = cb.closest('.walkthrough-step');
-          if (cb.checked) {
-            completed += 1;
-            checkedSteps.push(cb.getAttribute('data-step'));
+      function peakInBand(freqs, amps, fLow, fHigh) {
+        let best = 0;
+        for (let k = 0; k < freqs.length; k++) {
+          if (freqs[k] >= fLow && freqs[k] <= fHigh && amps[k] > best) {
+            best = amps[k];
           }
-          if (card) card.classList.toggle('completed', cb.checked);
+        }
+        return best;
+      }
+
+      function drawFFTCanvas() {
+        if (!state.showSpectrum) return;
+        const { ctx, width, height } = prepareHiDPICanvas(dom.fftCanvas);
+        const pad = { left: 54, right: 18, top: 16, bottom: 26 };
+        const plotW = width - pad.left - pad.right;
+        const plotH = height - pad.top - pad.bottom;
+
+        const N = state.acceptedTrials.length;
+        const refSingle = N > 0
+          ? (state.inspectedTrialIndex !== null && state.acceptedTrials[state.inspectedTrialIndex]
+            ? state.acceptedTrials[state.inspectedTrialIndex]
+            : state.acceptedTrials[N - 1])
+          : state.latestTrial;
+
+        const singleSpec = refSingle ? computeAmplitudeSpectrum(refSingle) : null;
+        const avgSpec = N > 0 ? computeAmplitudeSpectrum(state.meanWave) : null;
+
+        // Determine clean Y ceiling (at least 25 uV)
+        let maxAmp = 25;
+        if (singleSpec) {
+          for (let k = 0; k < singleSpec.amps.length; k++) {
+            if (singleSpec.freqs[k] <= FFT_MAX_HZ && singleSpec.amps[k] > maxAmp) {
+              maxAmp = singleSpec.amps[k];
+            }
+          }
+        }
+        const yCeil = maxAmp <= 25 ? 25 : (maxAmp <= 35 ? 35 : Math.ceil(maxAmp / 10) * 10);
+
+        const hzToX = (hz) => pad.left + (hz / FFT_MAX_HZ) * plotW;
+        const ampToY = (uv) => pad.top + plotH * (1 - Math.min(uv, yCeil) / yCeil);
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, width, height);
+        ctx.fillStyle = '#FCFDFE';
+        ctx.fillRect(pad.left, pad.top, plotW, plotH);
+
+        // Alpha band highlight (8-12 Hz)
+        const xA1 = hzToX(8);
+        const xA2 = hzToX(12);
+        ctx.fillStyle = 'rgba(217, 119, 6, 0.08)';
+        ctx.fillRect(xA1, pad.top, xA2 - xA1, plotH);
+
+        // Vertical grid lines (every 5 Hz)
+        ctx.strokeStyle = '#E2E8F0';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let hz = 0; hz <= FFT_MAX_HZ; hz += 5) {
+          const x = Math.floor(hzToX(hz)) + 0.5;
+          ctx.moveTo(x, pad.top);
+          ctx.lineTo(x, pad.top + plotH);
+        }
+        ctx.stroke();
+
+        // Horizontal grid lines
+        const yStep = yCeil <= 25 ? 5 : 10;
+        ctx.beginPath();
+        for (let uv = 0; uv <= yCeil; uv += yStep) {
+          const y = Math.floor(ampToY(uv)) + 0.5;
+          ctx.moveTo(pad.left, y);
+          ctx.lineTo(pad.left + plotW, y);
+        }
+        ctx.stroke();
+
+        // Outer border
+        ctx.strokeStyle = '#CBD5E1';
+        ctx.strokeRect(pad.left + 0.5, pad.top + 0.5, plotW - 1, plotH - 1);
+
+        // Alpha band label
+        ctx.fillStyle = '#B45309';
+        ctx.font = '600 10px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText('Alpha (8–12 Hz)', (xA1 + xA2) / 2, pad.top + 4);
+
+        // X-axis frequency labels
+        ctx.fillStyle = '#475569';
+        ctx.font = '11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        for (let hz = 0; hz <= FFT_MAX_HZ; hz += 5) {
+          ctx.fillText(hz === FFT_MAX_HZ ? `${hz} Hz` : String(hz), hzToX(hz), pad.top + plotH + 6);
+        }
+
+        // Y-axis amplitude labels
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        for (let uv = 0; uv <= yCeil; uv += yStep) {
+          ctx.fillText(String(uv), pad.left - 8, ampToY(uv));
+        }
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillStyle = '#64748B';
+        ctx.font = '600 10.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+        ctx.fillText('µV', 14, pad.top + 2);
+
+        if (!singleSpec) {
+          dom.fftAlphaMetric.textContent = 'Alpha (8–12 Hz): —';
+          ctx.fillStyle = '#64748B';
+          ctx.font = '12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('Acquire trials to compare Single Trial vs. Grand Average frequency spectra', pad.left + plotW / 2, pad.top + plotH / 2);
+          return;
+        }
+
+        // Clip curves
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(pad.left + 1, pad.top + 1, plotW - 2, plotH - 2);
+        ctx.clip();
+
+        // 1. Single Trial Spectrum (charcoal fill + stroke)
+        ctx.fillStyle = 'rgba(51, 65, 85, 0.10)';
+        ctx.beginPath();
+        ctx.moveTo(hzToX(0), ampToY(0));
+        for (let k = 0; k < singleSpec.freqs.length; k++) {
+          const f = singleSpec.freqs[k];
+          if (f > FFT_MAX_HZ) break;
+          ctx.lineTo(hzToX(f), ampToY(singleSpec.amps[k]));
+        }
+        ctx.lineTo(hzToX(FFT_MAX_HZ), ampToY(0));
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        for (let k = 0; k < singleSpec.freqs.length; k++) {
+          const f = singleSpec.freqs[k];
+          if (f > FFT_MAX_HZ) break;
+          const x = hzToX(f);
+          const y = ampToY(singleSpec.amps[k]);
+          if (k === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // 2. Grand Average Spectrum (cobalt)
+        if (avgSpec) {
+          ctx.strokeStyle = '#1D4ED8';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          for (let k = 0; k < avgSpec.freqs.length; k++) {
+            const f = avgSpec.freqs[k];
+            if (f > FFT_MAX_HZ) break;
+            const x = hzToX(f);
+            const y = ampToY(avgSpec.amps[k]);
+            if (k === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Update Alpha band peak comparison readout
+        const singleAlpha = peakInBand(singleSpec.freqs, singleSpec.amps, 8, 12);
+        if (avgSpec) {
+          const avgAlpha = peakInBand(avgSpec.freqs, avgSpec.amps, 8, 12);
+          const dropPct = singleAlpha > 0.05 ? Math.max(0, Math.round((1 - avgAlpha / singleAlpha) * 100)) : 0;
+          dom.fftAlphaMetric.textContent = `Alpha (8–12 Hz): ${singleAlpha.toFixed(1)} → ${avgAlpha.toFixed(1)} µV (−${dropPct}%)`;
+        } else {
+          dom.fftAlphaMetric.textContent = `Alpha (8–12 Hz): Single ${singleAlpha.toFixed(1)} µV`;
+        }
+      }
+
+      dom.btnToggleSpectrum.addEventListener('click', () => {
+        state.showSpectrum = !state.showSpectrum;
+        dom.btnToggleSpectrum.setAttribute('aria-pressed', String(state.showSpectrum));
+        dom.btnToggleSpectrum.textContent = state.showSpectrum
+          ? 'Hide Spectrum (FFT) Comparison'
+          : 'Show Spectrum (FFT) Comparison';
+        dom.spectrumCard.hidden = !state.showSpectrum;
+        if (state.showSpectrum) {
+          drawFFTCanvas();
+        }
+      });
+
+      // =========================================================================
+      // 11C. GUIDED LAB WORKSPACE & KNOWLEDGE CHECKPOINTS
+      // =========================================================================
+
+      const TOTAL_STAGES = 6;
+      const CHECKPOINT_KEYS = ['2', '3', '4', '5', '6'];
+
+      const CHECKPOINT_QUESTIONS = {
+        '2': 'Stage 2 — Why does a single raw EEG trial fail to show the VEP, and what causes variation between volunteers in Flash VEPs?',
+        '3': 'Stage 3 — How does Pattern Reversal compare to Flash VEP, and why is it less variable between individuals?',
+        '4': 'Stage 4 — Which experimental/human errors most strongly affect Pattern Reversal P100 amplitude vs. latency?',
+        '5': 'Stage 5 — How does demyelination (MS) differ from a compressive lesion on a monocular VEP trace?',
+        '6': 'Stage 6 (Optional) — How do early exogenous (sensory) potentials (<250 ms) differ from late endogenous (cognitive) ERPs (>300 ms), and why do induced alpha ERD/ERS changes vanish in time-domain averages?'
+      };
+
+      function countAnsweredCheckpoints() {
+        return CHECKPOINT_KEYS.filter((k) => state.reflections[k] && state.reflections[k].trim().length > 0).length;
+      }
+
+      function updateGuidedLabUI() {
+        const s = state.currentStage;
+        const answeredCount = countAnsweredCheckpoints();
+
+        dom.workspaceMain.classList.toggle('with-guide', state.guidedLabOpen);
+        dom.guidedLabPanel.hidden = !state.guidedLabOpen;
+        dom.btnGuidedLabToggle.setAttribute('aria-expanded', String(state.guidedLabOpen));
+        dom.guidedLabHeaderStage.textContent = `Stage ${s}/${TOTAL_STAGES}`;
+        dom.guidedProgressMeta.textContent = `Stage ${s} of ${TOTAL_STAGES} · ${answeredCount}/${CHECKPOINT_KEYS.length} checkpoints drafted`;
+        dom.stageProgressFill.style.width = `${(s / TOTAL_STAGES) * 100}%`;
+
+        dom.stageStepBtns.forEach((btn) => {
+          const num = parseInt(btn.getAttribute('data-stage'), 10);
+          const isActive = num === s;
+          const isAnswered = state.reflections[String(num)] && state.reflections[String(num)].trim().length > 0;
+          btn.classList.toggle('active', isActive);
+          btn.classList.toggle('answered', Boolean(isAnswered));
+          btn.setAttribute('aria-selected', String(isActive));
         });
-        const total = dom.walkthroughCheckboxes.length;
-        dom.walkthroughBtnCount.textContent = `${completed}/${total}`;
-        dom.walkthroughProgressText.textContent = `${completed} of ${total} completed`;
+
+        dom.stagePanes.forEach((pane) => {
+          const num = parseInt(pane.getAttribute('data-stage-pane'), 10);
+          pane.classList.toggle('active', num === s);
+        });
+
+        dom.btnStagePrev.disabled = s <= 1;
+        dom.btnStageNext.style.display = s < TOTAL_STAGES ? '' : 'none';
+        dom.btnStageSummaryJump.style.display = s === TOTAL_STAGES ? '' : 'none';
+
+        // Update checkpoint status badges
+        CHECKPOINT_KEYS.forEach((k) => {
+          const badge = document.querySelector(`[data-cp-status="${k}"]`);
+          if (!badge) return;
+          const hasText = Boolean(state.reflections[k] && state.reflections[k].trim().length > 0);
+          badge.textContent = hasText ? 'Draft saved' : 'Not answered';
+          badge.classList.toggle('saved', hasText);
+        });
+
+        // Redraw canvases cleanly after column width changes
+        requestAnimationFrame(() => {
+          drawRawCanvas();
+          drawTrialHistory();
+          drawAvgCanvas();
+          if (state.showSpectrum) drawFFTCanvas();
+        });
+      }
+
+      function persistReflections() {
         try {
-          localStorage.setItem('vep_lab_walkthrough_steps', JSON.stringify(checkedSteps));
+          localStorage.setItem('vep_capstone_reflections', JSON.stringify(state.reflections));
         } catch (_) {
           // Ignore storage restrictions
         }
       }
 
-      function restoreWalkthroughChecklist() {
+      function restoreReflections() {
         try {
-          const saved = JSON.parse(localStorage.getItem('vep_lab_walkthrough_steps') || '[]');
-          if (Array.isArray(saved)) {
-            dom.walkthroughCheckboxes.forEach((cb) => {
-              cb.checked = saved.includes(cb.getAttribute('data-step'));
+          const saved = JSON.parse(localStorage.getItem('vep_capstone_reflections') || '{}');
+          if (saved && typeof saved === 'object') {
+            CHECKPOINT_KEYS.forEach((k) => {
+              if (typeof saved[k] === 'string') {
+                state.reflections[k] = saved[k];
+                const ta = document.querySelector(`[data-cp-input="${k}"]`);
+                if (ta) ta.value = saved[k];
+              }
             });
           }
         } catch (_) {
           // Ignore storage restrictions
         }
-        updateWalkthroughProgress();
       }
 
-      dom.btnWalkthroughToggle.addEventListener('click', () => {
-        const currentlyOpen = !dom.labWalkthroughDrawer.hidden;
-        setWalkthroughOpen(!currentlyOpen);
+      dom.btnGuidedLabToggle.addEventListener('click', () => {
+        state.guidedLabOpen = !state.guidedLabOpen;
+        updateGuidedLabUI();
       });
 
-      dom.btnWalkthroughClose.addEventListener('click', () => setWalkthroughOpen(false));
-
-      dom.btnWalkthroughReset.addEventListener('click', () => {
-        dom.walkthroughCheckboxes.forEach((cb) => { cb.checked = false; });
-        updateWalkthroughProgress();
+      dom.btnGuidedCollapse.addEventListener('click', () => {
+        state.guidedLabOpen = false;
+        updateGuidedLabUI();
       });
 
-      dom.walkthroughCheckboxes.forEach((cb) => {
-        cb.addEventListener('change', updateWalkthroughProgress);
+      dom.stageStepBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.currentStage = parseInt(btn.getAttribute('data-stage'), 10);
+          updateGuidedLabUI();
+        });
+      });
+
+      dom.btnStagePrev.addEventListener('click', () => {
+        if (state.currentStage > 1) {
+          state.currentStage -= 1;
+          updateGuidedLabUI();
+        }
+      });
+
+      dom.btnStageNext.addEventListener('click', () => {
+        if (state.currentStage < TOTAL_STAGES) {
+          state.currentStage += 1;
+          updateGuidedLabUI();
+        }
+      });
+
+      // Expandable checkpoint card headers, student inputs, and model explanation toggles
+      document.querySelectorAll('.checkpoint-summary').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const card = btn.closest('.checkpoint-card');
+          const body = card ? card.querySelector('.checkpoint-body') : null;
+          if (!body) return;
+          const expanded = btn.getAttribute('aria-expanded') === 'true';
+          btn.setAttribute('aria-expanded', String(!expanded));
+          body.hidden = expanded;
+        });
+      });
+
+      document.querySelectorAll('[data-cp-input]').forEach((ta) => {
+        ta.addEventListener('input', () => {
+          const k = ta.getAttribute('data-cp-input');
+          state.reflections[k] = ta.value;
+          persistReflections();
+          updateGuidedLabUI();
+        });
+      });
+
+      document.querySelectorAll('[data-cp-reveal]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const k = btn.getAttribute('data-cp-reveal');
+          const box = document.querySelector(`[data-cp-model="${k}"]`);
+          if (!box) return;
+          const isHidden = box.hidden;
+          box.hidden = !isHidden;
+          btn.setAttribute('aria-expanded', String(isHidden));
+          btn.textContent = isHidden ? 'Hide Model Explanation' : 'Reveal Model Explanation';
+        });
+      });
+
+      // =========================================================================
+      // 11D. PRINTABLE / SHAREABLE LAB SUMMARY MODAL & EXPORTS
+      // =========================================================================
+
+      function buildPlainTextLabSummary() {
+        const nowStr = new Date().toLocaleString();
+        const lines = [];
+        lines.push('====================================================================');
+        lines.push('VISUAL EVOKED POTENTIAL (VEP) & SIGNAL AVERAGING — LAB SUMMARY');
+        lines.push(`Generated: ${nowStr}`);
+        lines.push('====================================================================');
+        lines.push('');
+        lines.push('1. LOGGED VEP MEASUREMENTS');
+        lines.push('--------------------------------------------------------------------');
+        if (state.measurementLog.length === 0) {
+          lines.push('No measurements logged yet.');
+        } else {
+          lines.push('#  | Condition & Parameters | Stimulus | Eye | N | M1 (ms / uV) | P2 (ms / uV) | dLat (ms) | Peak-to-Peak (uV)');
+          state.measurementLog.forEach((row, idx) => {
+            lines.push(
+              `${idx + 1} | ${row.condition} | ${row.stimulus} | ${row.eye} | ${row.n} | ` +
+              `${row.m1Ms} ms / ${fmtSigned(row.m1Uv, 2)} uV | ${row.p2Ms} ms / ${fmtSigned(row.p2Uv, 2)} uV | ` +
+              `${row.deltaLat >= 0 ? '+' : ''}${row.deltaLat} ms | ${fmtSigned(row.peakToPeak, 2)} uV`
+            );
+          });
+        }
+        lines.push('');
+        lines.push('2. KNOWLEDGE CHECKPOINT REFLECTIONS');
+        lines.push('--------------------------------------------------------------------');
+        CHECKPOINT_KEYS.forEach((k) => {
+          lines.push(CHECKPOINT_QUESTIONS[k]);
+          const ans = (state.reflections[k] || '').trim();
+          lines.push(`Student Answer: ${ans ? ans : '(Not answered)'}`);
+          lines.push('');
+        });
+        return lines.join('\n');
+      }
+
+      function csvEscape(val) {
+        const s = String(val == null ? '' : val);
+        if (/[",\n\r]/.test(s)) {
+          return '"' + s.replace(/"/g, '""') + '"';
+        }
+        return s;
+      }
+
+      function buildCsvLabSummary() {
+        const lines = [];
+        lines.push('Section,Item,Stimulus,Eye,N,M1_ms,M1_uV,P2_ms,P2_uV,Delta_Latency_ms,Peak_to_Peak_uV,Notes_or_Response');
+        state.measurementLog.forEach((row, idx) => {
+          lines.push([
+            'Measurement',
+            `#${idx + 1}: ${row.condition}`,
+            row.stimulus,
+            row.eye,
+            row.n,
+            row.m1Ms,
+            row.m1Uv.toFixed(3),
+            row.p2Ms,
+            row.p2Uv.toFixed(3),
+            row.deltaLat,
+            row.peakToPeak.toFixed(3),
+            ''
+          ].map(csvEscape).join(','));
+        });
+        CHECKPOINT_KEYS.forEach((k) => {
+          lines.push([
+            'Checkpoint',
+            CHECKPOINT_QUESTIONS[k],
+            '', '', '', '', '', '', '', '', '',
+            (state.reflections[k] || '').trim() || '(Not answered)'
+          ].map(csvEscape).join(','));
+        });
+        return lines.join('\n') + '\n';
+      }
+
+      function openLabSummaryModal() {
+        const mCount = state.measurementLog.length;
+        const cpCount = countAnsweredCheckpoints();
+        dom.summaryStatsMeta.textContent = `${mCount} measurement${mCount === 1 ? '' : 's'} logged · ${cpCount}/${CHECKPOINT_KEYS.length} checkpoint reflections drafted`;
+        dom.summaryPreviewText.value = buildPlainTextLabSummary();
+        dom.summaryCopyFeedback.textContent = '';
+        dom.summaryModal.classList.add('open');
+        dom.btnCopySummary.focus();
+      }
+
+      function closeLabSummaryModal() {
+        dom.summaryModal.classList.remove('open');
+      }
+
+      dom.btnOpenLabSummary.addEventListener('click', openLabSummaryModal);
+      dom.btnStageSummaryJump.addEventListener('click', openLabSummaryModal);
+      dom.btnSummaryCloseX.addEventListener('click', closeLabSummaryModal);
+
+      dom.summaryModal.addEventListener('click', (e) => {
+        if (e.target === dom.summaryModal) closeLabSummaryModal();
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && dom.summaryModal.classList.contains('open')) {
+          closeLabSummaryModal();
+        }
+      });
+
+      dom.btnCopySummary.addEventListener('click', () => {
+        const text = dom.summaryPreviewText.value;
+        const showOk = () => {
+          dom.summaryCopyFeedback.textContent = 'Copied summary to clipboard.';
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(showOk).catch(() => {
+            dom.summaryPreviewText.select();
+            document.execCommand('copy');
+            showOk();
+          });
+        } else {
+          dom.summaryPreviewText.select();
+          document.execCommand('copy');
+          showOk();
+        }
+      });
+
+      dom.btnDownloadSummaryTxt.addEventListener('click', () => {
+        const blob = new Blob([dom.summaryPreviewText.value], { type: 'text/plain;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'VEP_Lab_Summary.txt';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      });
+
+      dom.btnDownloadSummaryCsv.addEventListener('click', () => {
+        triggerDownload('VEP_Lab_Summary.csv', buildCsvLabSummary());
+      });
+
+      dom.btnPrintSummary.addEventListener('click', () => {
+        window.print();
       });
 
       // Responsive high-DPI redraw on resize
@@ -3537,17 +4821,20 @@
         drawRawCanvas();
         drawTrialHistory();
         drawAvgCanvas();
+        if (state.showSpectrum) drawFFTCanvas();
         renderLiveStimulusCanvas();
       });
       ro.observe(dom.rawCanvas);
       ro.observe(dom.trialHistoryGrid);
       ro.observe(dom.avgCanvas);
+      ro.observe(dom.fftCanvas);
       ro.observe(dom.liveStimCanvas);
 
       // =========================================================================
       // 12. INITIALIZATION
       // =========================================================================
-      restoreWalkthroughChecklist();
+      restoreReflections();
+      updateGuidedLabUI();
       applySafetyModeUI();
       renderMeasurementTable();
       updateReadoutsAndPlots();
